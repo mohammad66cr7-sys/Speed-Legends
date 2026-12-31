@@ -1,0 +1,139 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+namespace SpeedLegends
+{
+    public sealed class SpeedLegendsMenuUI : MonoBehaviour
+    {
+        [SerializeField] private VehicleCatalog catalog;
+        [SerializeField] private SpeedLegendsBootstrap bootstrap;
+        [SerializeField] private VehicleCameraRig cameraRig;
+        private Canvas canvas;
+        private GameObject mainPanel, garagePanel, hudPanel;
+        private Text titleText, carNameText, specsText, speedText;
+        private GameObject preview;
+        private int selectedIndex;
+        private MobileButtonInput mobileInput;
+
+        private void Start()
+        {
+            BuildInterface();
+            ShowMain();
+        }
+
+        private void Update()
+        {
+            if (preview != null) preview.transform.Rotate(Vector3.up, 22f * Time.deltaTime, Space.World);
+            if (speedText != null && bootstrap != null)
+                speedText.text = bootstrap.CurrentSpeedKph.ToString("0") + " KM/H";
+        }
+
+        private void BuildInterface()
+        {
+            var canvasObject = new GameObject("Speed Legends UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = .5f;
+            if (FindObjectOfType<EventSystem>() == null)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            mainPanel = Panel("Main Menu", new Color(.025f,.035f,.06f,.96f));
+            titleText = Label(mainPanel.transform, "SPEED LEGENDS", 72, new Vector2(0, .72f), new Vector2(1, .95f));
+            Button(mainPanel.transform, "FREE DRIVE", new Vector2(0, .48f), () => StartDrive());
+            Button(mainPanel.transform, "GARAGE", new Vector2(0, .31f), () => ShowGarage());
+            Button(mainPanel.transform, "QUIT", new Vector2(0, .14f), () => bootstrap.ExitGame());
+
+            garagePanel = Panel("Garage", new Color(.025f,.035f,.06f,.96f));
+            Label(garagePanel.transform, "SELECT YOUR CAR", 48, new Vector2(.1f,.82f), new Vector2(.9f,.94f));
+            carNameText = Label(garagePanel.transform, "", 42, new Vector2(.1f,.62f), new Vector2(.9f,.76f));
+            specsText = Label(garagePanel.transform, "", 26, new Vector2(.1f,.48f), new Vector2(.9f,.60f));
+            Button(garagePanel.transform, "< PREVIOUS", new Vector2(.25f,.27f), PreviousCar);
+            Button(garagePanel.transform, "NEXT >", new Vector2(.75f,.27f), NextCar);
+            Button(garagePanel.transform, "DRIVE THIS CAR", new Vector2(.5f,.12f), ConfirmCar);
+            Button(garagePanel.transform, "BACK", new Vector2(.08f,.08f), ShowMain, new Vector2(.15f,.08f));
+
+            hudPanel = Panel("Driving HUD", new Color(0,0,0,0));
+            speedText = Label(hudPanel.transform, "0 KM/H", 38, new Vector2(.36f,.86f), new Vector2(.64f,.98f));
+            Button(hudPanel.transform, "BRAKE", new Vector2(.12f,.18f), BrakeTap, new Vector2(.17f,.16f));
+            Button(hudPanel.transform, "GAS", new Vector2(.87f,.18f), GasTap, new Vector2(.17f,.16f));
+            Button(hudPanel.transform, "NITRO", new Vector2(.87f,.38f), NitroTap, new Vector2(.17f,.12f));
+            Button(hudPanel.transform, "CAMERA", new Vector2(.5f,.9f), () => { if(cameraRig!=null) cameraRig.NextCamera(); }, new Vector2(.16f,.1f));
+            Button(hudPanel.transform, "MENU", new Vector2(.1f,.9f), ShowMain, new Vector2(.16f,.1f));
+        }
+
+        private GameObject Panel(string name, Color color)
+        {
+            var panel = new GameObject(name, typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(canvas.transform, false);
+            var rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+            panel.GetComponent<Image>().color = color;
+            return panel;
+        }
+
+        private Text Label(Transform parent, string value, int size, Vector2 min, Vector2 max)
+        {
+            var go = new GameObject("Text", typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>(); rect.anchorMin=min; rect.anchorMax=max;
+            rect.offsetMin=Vector2.zero; rect.offsetMax=Vector2.zero;
+            var text = go.GetComponent<Text>();
+            text.text=value; text.font=Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize=size; text.alignment=TextAnchor.MiddleCenter; text.color=Color.white;
+            text.resizeTextForBestFit=true; text.resizeTextMinSize=16; text.resizeTextMaxSize=size;
+            return text;
+        }
+
+        private void Button(Transform parent, string caption, Vector2 center, UnityEngine.Events.UnityAction action, Vector2? size=null)
+        {
+            var go = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>(); rect.anchorMin=center; rect.anchorMax=center;
+            rect.sizeDelta=size ?? new Vector2(440,110);
+            var image=go.GetComponent<Image>(); image.color=new Color(.72f,.48f,.12f,.96f);
+            var button=go.GetComponent<Button>(); button.targetGraphic=image; button.onClick.AddListener(action);
+            Label(go.transform,caption,26,Vector2.zero,Vector2.one);
+        }
+
+        private void ShowMain(){ mainPanel.SetActive(true); garagePanel.SetActive(false); hudPanel.SetActive(false); if(preview!=null) preview.SetActive(false); }
+        private void ShowGarage()
+        {
+            mainPanel.SetActive(false); garagePanel.SetActive(true); hudPanel.SetActive(false);
+            selectedIndex=0; RefreshGarage();
+        }
+        private void RefreshGarage()
+        {
+            var def=catalog==null?null:catalog.Get(selectedIndex);
+            if(def==null){carNameText.text="GARAGE NOT READY"; specsText.text="Generate the 10-car catalog in Unity.";return;}
+            carNameText.text=def.displayName;
+            specsText.text="TOP SPEED  "+def.maxSpeedKph.ToString("0")+" KM/H     ACCELERATION  "+def.accelerationForce.ToString("0")+"     HANDLING  "+def.handling.ToString("0.0");
+            if(preview!=null) Destroy(preview);
+            preview=Instantiate(def.prefab, new Vector3(0,-1000,0), Quaternion.identity);
+            preview.transform.localScale=Vector3.one;
+        }
+        private void NextCar(){if(catalog==null||catalog.Count==0)return;selectedIndex=(selectedIndex+1)%catalog.Count;RefreshGarage();}
+        private void PreviousCar(){if(catalog==null||catalog.Count==0)return;selectedIndex=(selectedIndex-1+catalog.Count)%catalog.Count;RefreshGarage();}
+        private void ConfirmCar()
+        {
+            var def=catalog==null?null:catalog.Get(selectedIndex);
+            if(def==null)return;
+            bootstrap.SetSelectedVehicle(def.prefab);
+            StartDrive();
+        }
+        private void StartDrive()
+        {
+            if(preview!=null)preview.SetActive(false);
+            bootstrap.StartFreeDrive();
+            mainPanel.SetActive(false);garagePanel.SetActive(false);hudPanel.SetActive(true);
+            mobileInput=bootstrap.CurrentMobileInput;
+        }
+        private void GasTap(){if(mobileInput!=null)mobileInput.ThrottleDown();}
+        private void BrakeTap(){if(mobileInput!=null)mobileInput.BrakeDown();}
+        private void NitroTap(){if(mobileInput!=null)mobileInput.NitroDown();}
+    }
+}
