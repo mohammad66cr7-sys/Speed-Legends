@@ -8,6 +8,7 @@ namespace SpeedLegends
         [SerializeField] private RaceEventController race;
         [SerializeField] private RaceProgressTracker progress;
         private Text status;
+        private int countdownValue = 3;
 
         private void Start()
         {
@@ -22,7 +23,15 @@ namespace SpeedLegends
             status.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             status.fontSize = 32; status.alignment = TextAnchor.MiddleCenter;
             status.color = Color.white; status.resizeTextForBestFit = true;
+            if (race != null) race.CountdownTick += OnCountdownTick;
         }
+
+        private void OnDestroy()
+        {
+            if (race != null) race.CountdownTick -= OnCountdownTick;
+        }
+
+        private void OnCountdownTick(int value) { countdownValue = value; }
 
         private void Update()
         {
@@ -30,7 +39,7 @@ namespace SpeedLegends
             switch (race.State)
             {
                 case RaceEventController.RaceState.Ready: status.text = "RACE READY"; break;
-                case RaceEventController.RaceState.Countdown: status.text = "GET READY"; break;
+                case RaceEventController.RaceState.Countdown: status.text = countdownValue > 0 ? "STARTING  " + countdownValue : "GO!"; break;
                 case RaceEventController.RaceState.Racing:
                     status.text = "RACE  " + race.ElapsedSeconds.ToString("0.0") + " s\nCHECKPOINTS " +
                         (progress == null ? "0/3" : progress.NextCheckpoint + "/3");
