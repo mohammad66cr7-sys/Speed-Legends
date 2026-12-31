@@ -1,27 +1,17 @@
-# SPEED LEGENDS — Six-Systems Integration Status
+SPEED LEGENDS — Six-system integration package
 
-This repository contains a Unity 2022.3 LTS Android project and generated procedural prototype content. This document separates committed source features from production requirements and device-verified acceptance.
+Scope: Android landscape, Android 8+ target, ARM64 and 300 MB APK budget.
 
-## Integrated systems
-1. **Mountain environment:** procedural winding road, road markings, safety barriers, pine-tree silhouettes, boulders, distant mountain forms, directional light and atmospheric fog. These are prototype geometry, not production art assets.
-2. **Garage:** ten vehicle definitions and generated vehicle prefabs, with distinct paint, proportions and performance values. They share a procedural base model; licensed production vehicle meshes are still required for final visual quality.
-3. **Driving:** Rigidbody vehicle controller, WheelCollider suspension, steering, throttle, brake/reverse, touch/tilt input, calibration, sensitivity, nitro energy and camera switching. Input is released on application focus/pause loss.
-4. **Modes:** free drive and race flow with countdown, checkpoints, AI rivals, timer and finish/results. The current generated scene has one race route; three separately authored/configured routes remain a release requirement.
-5. **UI:** main menu, garage, HUD, steering mode/sensitivity/calibration, pause/menu return and results. Live speed and nitro energy are surfaced; race countdown and GO feedback are shown.
-6. **Audio/VFX:** procedural engine and nitro fallback audio, brake-light feedback and nitro effects. Authored engine, tire, collision, ambience and music assets remain a production-art/audio requirement.
+Implemented source systems:
+1. Procedural mountain-valley environment: winding road mesh, markings, barriers, mountain forms, pine trees, roadside rocks, signs, lighting and fog.
+2. Ten procedural garage vehicles with distinct paint, body proportions, spoilers, alloy finishes and individual speed/acceleration/handling definitions.
+3. WheelCollider suspension, Rigidbody physics, steering response, throttle, brake/reverse, coast damping, anti-roll, downforce and speed caps.
+4. Touch and accelerometer steering, mode toggle, calibration, sensitivity, nitro charge/boost, camera viewpoints and pause/focus control release.
+5. Three selectable race route configurations: Alpine Sprint, Forest S-Curve and Ridge Challenge. Each has a route root, waypoint path, checkpoint gates, finish trigger and AI rival group.
+6. Main menu, garage, live speed/nitro HUD, countdown, race timer/checkpoint display, results, camera and steering controls. Procedural engine/nitro audio, brake-light and nitro visual feedback.
 
-## Performance and release targets
-- Android 8+, landscape, ARM64.
-- Scalable mobile quality, 30/60 FPS target, controlled shadow distance and limited expensive lighting.
-- APK size target below 300 MB using compressed textures/audio and optimized meshes.
-- No quality reduction by bundling: all six systems remain in scope.
+Unity integration order: open in Unity 2022.3 LTS; run Speed Legends > Build Mountain Drive Scene; run Speed Legends > Build 10 Car Garage; run Speed Legends > Build Three Race Routes. Assign VehicleCatalog to the menu if not already serialized. Then validate in Play Mode and build Android ARM64.
 
-## Acceptance gates (not yet claimed as passed)
-- Unity import and C# compilation.
-- Generate scene, all ten car prefabs/catalog, menu and race setup without errors.
-- Play Mode: garage selection affects actual car; free drive; throttle/brake/reverse; touch and tilt; calibration; nitro; all camera modes; race countdown/checkpoints/finish/results; reset and pause.
-- Three distinct race routes and corresponding AI waypoint sets.
-- Android CI build, installation/launch on Android 8+ device, frame-time/memory/thermal profiling.
-- Production-quality licensed 3D vehicle/environment assets and authored audio.
+Acceptance checks: clean Unity import/compile; scene, ten prefabs/catalog, three route roots, checkpoints/finish and AI groups; garage selection changes actual spawned car and tuning; free drive; gas/brake/reverse; touch and tilt; calibration/sensitivity; nitro; camera switching; each route selection activates only its matching route/AI; countdown, ordered checkpoints, finish/results; pause/focus releases controls; Android 8+ installation, launch, frame-time, memory and thermal tests.
 
-**Status:** source-level work only. No Unity Editor compile, Play Mode, Android build, or physical-device validation is asserted by this file.
+Honest status: these are procedural source and editor builders, not final licensed photorealistic meshes or hand-authored environments. Unity Editor compilation, Play Mode, Android CI build and physical-device validation are still required before claiming a release-ready APK.

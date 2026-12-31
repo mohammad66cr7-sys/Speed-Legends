@@ -18,12 +18,14 @@ namespace SpeedLegends
         private MobileButtonInput mobileInput;
         private VehicleInput currentVehicleInput;
         private RaceEventController raceController;
+        private RaceRouteManager routeManager;
         private bool resultsShown;
 
         private void Start()
         {
             BuildInterface();
             raceController = FindObjectOfType<RaceEventController>();
+            routeManager = FindObjectOfType<RaceRouteManager>();
             if (raceController != null) raceController.CountdownTick += HandleCountdownTick;
             ShowMain();
         }
@@ -72,7 +74,9 @@ namespace SpeedLegends
             titleText = Label(mainPanel.transform, "SPEED LEGENDS", 72, new Vector2(0, .72f), new Vector2(1, .95f));
             Button(mainPanel.transform, "FREE DRIVE", new Vector2(0, .48f), () => StartDrive());
             Button(mainPanel.transform, "GARAGE", new Vector2(0, .34f), () => ShowGarage());
-            Button(mainPanel.transform, "RACE", new Vector2(0, .18f), StartRace);
+            Button(mainPanel.transform, "RACE 1 - ALPINE SPRINT", new Vector2(0, .18f), () => StartRace(0), new Vector2(500,90));
+            Button(mainPanel.transform, "RACE 2 - FOREST S-CURVE", new Vector2(0, .07f), () => StartRace(1), new Vector2(500,90));
+            Button(mainPanel.transform, "RACE 3 - RIDGE CHALLENGE", new Vector2(0, -.04f), () => StartRace(2), new Vector2(500,90));
             Button(mainPanel.transform, "QUIT", new Vector2(0, .02f), () => bootstrap.ExitGame());
 
             garagePanel = Panel("Garage", new Color(.025f,.035f,.06f,.58f));
@@ -255,10 +259,12 @@ namespace SpeedLegends
             if (value == 0) goMessageUntil = Time.unscaledTime + 0.9f;
         }
 
-        private void StartRace()
+        private void StartRace(int routeIndex)
         {
             StartDrive();
             raceController=FindObjectOfType<RaceEventController>();
+            routeManager=FindObjectOfType<RaceRouteManager>();
+            if (routeManager != null) routeManager.SelectRoute(routeIndex);
             if(raceController!=null)
             {
                 resultsShown = false;

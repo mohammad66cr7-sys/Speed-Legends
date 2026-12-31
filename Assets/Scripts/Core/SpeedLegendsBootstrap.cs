@@ -30,8 +30,6 @@ namespace SpeedLegends
 
         public MobileButtonInput CurrentMobileInput => spawnedVehicle == null ? null : spawnedVehicle.GetComponent<MobileButtonInput>();
         public float CurrentSpeedKph => spawnedVehicle == null ? 0f : (spawnedVehicle.GetComponent<ArcadeVehicleController>()?.SpeedKph ?? 0f);
-        public float CurrentNitroEnergy01 => spawnedVehicle == null ? 0f : (spawnedVehicle.GetComponent<NitroController>()?.Energy01 ?? 0f);
-        public bool CurrentNitroBoosting => spawnedVehicle != null && spawnedVehicle.GetComponent<NitroController>() != null && spawnedVehicle.GetComponent<NitroController>().IsBoosting;
 
         public void RestartDrive() => StartFreeDrive();
         public void ExitGame() => Application.Quit();
