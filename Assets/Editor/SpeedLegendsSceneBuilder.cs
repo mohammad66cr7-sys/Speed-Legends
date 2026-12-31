@@ -165,15 +165,52 @@ public static class SpeedLegendsSceneBuilder
             CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Side Skirt", new Vector3(side * 0.88f, 0.48f, 0f), new Vector3(0.12f, 0.18f, 2.75f), darkTrim);
             CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Side Mirror", new Vector3(side * 0.82f, 1.22f, 0.62f), new Vector3(0.25f, 0.12f, 0.22f), darkTrim);
         }
+        var wheelColliders = new WheelCollider[4];
+        var wheelVisuals = new Transform[4];
+        int wheelIndex = 0;
+        for (int axle = 1; axle >= -1; axle -= 2)
         for (int side = -1; side <= 1; side += 2)
-        for (int axle = -1; axle <= 1; axle += 2)
         {
+            Vector3 wheelPosition = new Vector3(side * 0.96f, 0.48f, axle * 1.28f);
             var wheel = CreatePrimitiveChild(root.transform, PrimitiveType.Cylinder,
-                side < 0 ? "Left Wheel" : "Right Wheel",
-                new Vector3(side * 0.96f, 0.48f, axle * 1.28f), new Vector3(0.58f, 0.2f, 0.58f), rubber);
+                (axle > 0 ? "Front " : "Rear ") + (side < 0 ? "Left Wheel" : "Right Wheel"),
+                wheelPosition, new Vector3(0.58f, 0.2f, 0.58f), rubber);
             wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             CreatePrimitiveChild(wheel.transform, PrimitiveType.Cylinder, "Alloy Hub",
                 Vector3.zero, new Vector3(0.62f, 1.03f, 0.62f), rim);
+
+            var wheelObject = new GameObject((axle > 0 ? "Front " : "Rear ") + (side < 0 ? "Left" : "Right") + " WheelCollider");
+            wheelObject.transform.SetParent(root.transform, false);
+            wheelObject.transform.localPosition = wheelPosition;
+            wheelObject.transform.localRotation = Quaternion.identity;
+            var wheelCollider = wheelObject.AddComponent<WheelCollider>();
+            wheelCollider.radius = 0.34f;
+            wheelCollider.suspensionDistance = 0.20f;
+            wheelCollider.mass = 28f;
+            wheelCollider.wheelDampingRate = 1.1f;
+            JointSpring spring = wheelCollider.suspensionSpring;
+            spring.spring = 36000f;
+            spring.damper = 4500f;
+            spring.targetPosition = 0.52f;
+            wheelCollider.suspensionSpring = spring;
+            WheelFrictionCurve forwardFriction = wheelCollider.forwardFriction;
+            forwardFriction.extremumSlip = 0.4f;
+            forwardFriction.extremumValue = 1.15f;
+            forwardFriction.asymptoteSlip = 0.8f;
+            forwardFriction.asymptoteValue = 0.8f;
+            forwardFriction.stiffness = 1.25f;
+            wheelCollider.forwardFriction = forwardFriction;
+            WheelFrictionCurve sidewaysFriction = wheelCollider.sidewaysFriction;
+            sidewaysFriction.extremumSlip = 0.25f;
+            sidewaysFriction.extremumValue = 1.0f;
+            sidewaysFriction.asymptoteSlip = 0.5f;
+            sidewaysFriction.asymptoteValue = 0.75f;
+            sidewaysFriction.stiffness = 1.45f;
+            wheelCollider.sidewaysFriction = sidewaysFriction;
+
+            wheelColliders[wheelIndex] = wheelCollider;
+            wheelVisuals[wheelIndex] = wheel.transform;
+            wheelIndex++;
         }
         CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Front Bumper", new Vector3(0f, 0.52f, 2.02f), new Vector3(1.7f, 0.18f, 0.18f), rim);
         CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Rear Bumper", new Vector3(0f, 0.52f, -2.02f), new Vector3(1.7f, 0.18f, 0.18f), rim);
@@ -182,6 +219,8 @@ public static class SpeedLegendsSceneBuilder
         var mobile = root.AddComponent<MobileButtonInput>();
         SetObjectReference(mobile, "vehicleInput", input);
         var controller = root.AddComponent<ArcadeVehicleController>();
+        SetObjectArrayReference(controller, "wheelColliders", wheelColliders);
+        SetObjectArrayReference(controller, "wheelVisuals", wheelVisuals);
         var nitro = root.AddComponent<NitroController>();
         SetObjectReference(nitro, "vehicle", controller);
         SetObjectReference(nitro, "input", input);
@@ -358,6 +397,16 @@ public static class SpeedLegendsSceneBuilder
     {
         var serialized = new SerializedObject(target);
         serialized.FindProperty(fieldName).objectReferenceValue = value;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetObjectArrayReference(Object target, string fieldName, Object[] values)
+    {
+        var serialized = new SerializedObject(target);
+        var property = serialized.FindProperty(fieldName);
+        property.arraySize = values.Length;
+        for (int i = 0; i < values.Length; i++)
+            property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
