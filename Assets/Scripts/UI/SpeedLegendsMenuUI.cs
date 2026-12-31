@@ -71,13 +71,13 @@ namespace SpeedLegends
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
             mainPanel = Panel("Main Menu", new Color(.025f,.035f,.06f,.88f));
-            titleText = Label(mainPanel.transform, "SPEED LEGENDS", 72, new Vector2(0, .72f), new Vector2(1, .95f));
-            Button(mainPanel.transform, "FREE DRIVE", new Vector2(0, .68f), () => StartDrive());
-            Button(mainPanel.transform, "GARAGE", new Vector2(0, .54f), () => ShowGarage());
-            Button(mainPanel.transform, "RACE 1 - ALPINE SPRINT", new Vector2(0, .38f), () => StartRace(0), new Vector2(500,90));
-            Button(mainPanel.transform, "RACE 2 - FOREST S-CURVE", new Vector2(0, .24f), () => StartRace(1), new Vector2(500,90));
-            Button(mainPanel.transform, "RACE 3 - RIDGE CHALLENGE", new Vector2(0, .10f), () => StartRace(2), new Vector2(500,90));
-            Button(mainPanel.transform, "QUIT", new Vector2(0, -.04f), () => bootstrap.ExitGame());
+            titleText = Label(mainPanel.transform, "SPEED LEGENDS", 72, new Vector2(0, .76f), new Vector2(1, .96f));
+            Button(mainPanel.transform, "FREE DRIVE", new Vector2(0, .62f), () => StartDrive(), new Vector2(500,75));
+            Button(mainPanel.transform, "GARAGE", new Vector2(0, .50f), () => ShowGarage(), new Vector2(500,75));
+            Button(mainPanel.transform, "RACE 1 - ALPINE SPRINT", new Vector2(0, .38f), () => StartRace(0), new Vector2(500,75));
+            Button(mainPanel.transform, "RACE 2 - FOREST S-CURVE", new Vector2(0, .26f), () => StartRace(1), new Vector2(500,75));
+            Button(mainPanel.transform, "RACE 3 - RIDGE CHALLENGE", new Vector2(0, .14f), () => StartRace(2), new Vector2(500,75));
+            Button(mainPanel.transform, "QUIT", new Vector2(0, .02f), () => bootstrap.ExitGame(), new Vector2(500,75));
 
             garagePanel = Panel("Garage", new Color(.025f,.035f,.06f,.58f));
             Label(garagePanel.transform, "SELECT YOUR CAR", 48, new Vector2(.1f,.82f), new Vector2(.9f,.94f));
