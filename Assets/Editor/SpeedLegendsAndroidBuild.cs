@@ -13,7 +13,7 @@ public static class SpeedLegendsAndroidBuild
     [MenuItem("Speed Legends/Android/Configure Android Player")]
     public static void ConfigureAndroidPlayer()
     {
-        if (!BuildTargetSupport.Android)
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
         {
             Debug.LogError("Android Build Support is not installed. Add Android Build Support, SDK, NDK and OpenJDK through Unity Hub.");
             return;
