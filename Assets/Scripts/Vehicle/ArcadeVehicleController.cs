@@ -24,6 +24,7 @@ namespace SpeedLegends
         [SerializeField, Range(1f, 15f)] private float inputResponse = 7f;
         [SerializeField, Range(0f, 1f)] private float coastDamping = 0.08f;
         [SerializeField, Range(15f, 38f)] private float maxWheelSteerAngle = 30f;
+        [SerializeField, Min(0f)] private float antiRollStiffness = 6500f;
 
         private Rigidbody body;
         private float nitroMultiplier = 1f;
@@ -105,9 +106,33 @@ namespace SpeedLegends
                 wheelColliders[i].brakeTorque = brakeTorque;
             }
 
+            ApplyAntiRoll(0, 1);
+            ApplyAntiRoll(2, 3);
             UpdateWheelVisuals();
             if (body.velocity.sqrMagnitude > 4f)
                 body.AddForce(-transform.up * body.velocity.sqrMagnitude * downforce * 0.00008f, ForceMode.Acceleration);
+        }
+
+        private void ApplyAntiRoll(int leftIndex, int rightIndex)
+        {
+            WheelCollider left = wheelColliders[leftIndex];
+            WheelCollider right = wheelColliders[rightIndex];
+            float leftTravel = GetSuspensionTravel(left);
+            float rightTravel = GetSuspensionTravel(right);
+            float antiRollForce = (leftTravel - rightTravel) * antiRollStiffness;
+
+            if (left.GetGroundHit(out WheelHit leftHit))
+                body.AddForceAtPosition(left.transform.up * -antiRollForce, leftHit.point, ForceMode.Force);
+            if (right.GetGroundHit(out WheelHit rightHit))
+                body.AddForceAtPosition(right.transform.up * antiRollForce, rightHit.point, ForceMode.Force);
+        }
+
+        private static float GetSuspensionTravel(WheelCollider wheel)
+        {
+            if (!wheel.GetGroundHit(out WheelHit hit)) return 1f;
+            float distance = Mathf.Max(0.01f, wheel.suspensionDistance);
+            float compression = -wheel.transform.InverseTransformPoint(hit.point).y - wheel.radius;
+            return Mathf.Clamp01(1f - compression / distance);
         }
 
         private void UpdateWheelVisuals()
