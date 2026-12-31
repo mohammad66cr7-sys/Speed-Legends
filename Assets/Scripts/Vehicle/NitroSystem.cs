@@ -9,14 +9,15 @@ public sealed class NitroSystem : MonoBehaviour
     public float Amount { get; private set; }
     public float NormalizedAmount => capacity <= 0f ? 0f : Amount / capacity;
     public bool IsActive { get; private set; }
+    private bool touchRequested;
 
     private void Awake() { Amount = capacity; if (!vehicle) vehicle = GetComponent<VehicleController>(); }
     private void Update()
     {
-        bool requested = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && Amount > 0f;
+        bool requested = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || touchRequested) && Amount > 0f;
         IsActive = requested;
         if (vehicle) vehicle.SetNitroActive(IsActive);
         Amount = Mathf.Clamp(Amount + (IsActive ? -drainPerSecond : rechargePerSecond) * Time.deltaTime, 0f, capacity);
     }
-    public void SetActive(bool active) { IsActive = active && Amount > 0f; if (vehicle) vehicle.SetNitroActive(IsActive); }
+    public void SetActive(bool active) { touchRequested = active; }
 }
