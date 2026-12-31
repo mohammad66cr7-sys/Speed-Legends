@@ -158,10 +158,13 @@ public static class SpeedLegendsSceneBuilder
         CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Rear Spoiler Wing", new Vector3(0f, 1.25f, -1.82f), new Vector3(1.55f, 0.10f, 0.32f), darkTrim);
         CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Spoiler Support L", new Vector3(-0.48f, 1.12f, -1.82f), new Vector3(0.08f, 0.22f, 0.10f), rim);
         CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Spoiler Support R", new Vector3(0.48f, 1.12f, -1.82f), new Vector3(0.08f, 0.22f, 0.10f), rim);
+        var tailLightRenderers = new Renderer[2];
+        int tailLightIndex = 0;
         for (int side = -1; side <= 1; side += 2)
         {
             CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "LED Headlamp", new Vector3(side * 0.62f, 0.83f, 2.045f), new Vector3(0.42f, 0.13f, 0.045f), headlamp);
-            CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Tail Lamp", new Vector3(side * 0.62f, 0.82f, -2.045f), new Vector3(0.44f, 0.12f, 0.045f), tailLamp);
+            var tailLight = CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Tail Lamp", new Vector3(side * 0.62f, 0.82f, -2.045f), new Vector3(0.44f, 0.12f, 0.045f), tailLamp);
+            tailLightRenderers[tailLightIndex++] = tailLight.GetComponent<Renderer>();
             CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Side Skirt", new Vector3(side * 0.88f, 0.48f, 0f), new Vector3(0.12f, 0.18f, 2.75f), darkTrim);
             CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Side Mirror", new Vector3(side * 0.82f, 1.22f, 0.62f), new Vector3(0.25f, 0.12f, 0.22f), darkTrim);
         }
@@ -225,6 +228,8 @@ public static class SpeedLegendsSceneBuilder
         SetObjectReference(nitro, "vehicle", controller);
         SetObjectReference(nitro, "input", input);
         root.AddComponent<NitroVisualEffects>();
+        var brakeLights = root.AddComponent<VehicleBrakeLights>();
+        SetObjectArrayReference(brakeLights, "tailLightRenderers", tailLightRenderers);
         root.AddComponent<VehicleAudioFeedback>();
         return root;
     }
