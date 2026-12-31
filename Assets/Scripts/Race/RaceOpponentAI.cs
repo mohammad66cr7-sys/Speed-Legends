@@ -14,6 +14,7 @@ namespace SpeedLegends
         private Rigidbody body;
         private int index;
         private bool reachedRouteEnd;
+        private RaceEventController.RaceState previousRaceState = RaceEventController.RaceState.Ready;
 
         private void Awake()
         {
@@ -23,13 +24,29 @@ namespace SpeedLegends
             body.collisionDetectionMode = CollisionDetectionMode.Continuous;
         }
 
-        public void SetWaypoints(Transform[] points) { waypoints = points; index = 0; reachedRouteEnd = false; }
+        public void SetWaypoints(Transform[] points)
+        {
+            waypoints = points;
+            ResetForRace();
+        }
         public void SetRaceController(RaceEventController controller) => race = controller;
 
         private void FixedUpdate()
         {
-            if (race == null || race.State != RaceEventController.RaceState.Racing) return;
+            if (race == null) return;
+
+            if (race.State == RaceEventController.RaceState.Countdown &&
+                previousRaceState != RaceEventController.RaceState.Countdown)
+                ResetForRace();
+
+            previousRaceState = race.State;
+            if (race.State != RaceEventController.RaceState.Racing) return;
             if (waypoints == null || waypoints.Length == 0) return;
+
+            while (index < waypoints.Length && waypoints[index] == null)
+                index++;
+            if (index >= waypoints.Length) return;
+
             Transform point = waypoints[index];
             Vector3 flatTarget = point.position - transform.position;
             flatTarget.y = 0f;
