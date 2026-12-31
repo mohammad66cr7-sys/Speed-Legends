@@ -76,6 +76,7 @@ public static class SpeedLegendsSceneBuilder
         cam.fieldOfView = 65f;
         cameraObject.AddComponent<AudioListener>();
         var cameraRig = cameraObject.AddComponent<VehicleCameraRig>();
+        SetObjectReference(cameraRig, "controlledCamera", cam);
 
         var manager = new GameObject("Game Manager");
         var bootstrap = manager.AddComponent<SpeedLegendsBootstrap>();
@@ -139,6 +140,8 @@ public static class SpeedLegendsSceneBuilder
         var input = root.AddComponent<VehicleInput>();
         var controller = root.AddComponent<ArcadeVehicleController>();
         var nitro = root.AddComponent<NitroController>();
+        SetObjectReference(nitro, "vehicle", controller);
+        SetObjectReference(nitro, "input", input);
         return root;
     }
 
