@@ -23,6 +23,9 @@ public class RacingView extends GLSurfaceView {
     public void setPaused(boolean paused) { renderer.paused = paused; }
     public void selectCar(int index) { queueEvent(() -> renderer.selectCar(index)); }
     public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 2; }
+    public float getDistance() { return renderer.distance; }
+    public float getSpeed() { return renderer.speed; }
+    public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.speed=0; }); }
 
     private static class RaceRenderer implements Renderer {
         final float[] controls = new float[5];
@@ -30,7 +33,8 @@ public class RacingView extends GLSurfaceView {
         final float[] projection = new float[16], view = new float[16], model = new float[16], vp = new float[16], mvp = new float[16];
         int program, pos, color, matrix;
         FloatBuffer cube;
-        float carZ=0, steer=0, speed=0, yaw=0;
+        volatile float carZ=0, steer=0, speed=0, yaw=0;
+        volatile float distance=0;
         final DrivingPhysics physics = new DrivingPhysics();
         CarCatalog.Car selectedCar = CarCatalog.CARS[0];
         boolean paused=true;
@@ -75,6 +79,7 @@ public class RacingView extends GLSurfaceView {
                 speed=physics.speedKmh;
                 yaw=physics.heading;
                 carZ += speed*dt*0.035f;
+                distance=carZ;
             } else { speed*=0.94f; }
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
             GLES20.glUseProgram(program);
