@@ -171,7 +171,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         });return b;
     }
     private void showPauseMenu() {
-        session.pause(); game.clearControls(); if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
+        session.pause(); game.clearControls(); game.setTiltInput(0f); tiltFiltered=0f; if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
         showOverlay("PAUSED");
         addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null; if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); game.setPaused(session.mode()==GameSession.Mode.COUNTDOWN); if(currentRace && pausedAtMs>0){totalPausedMs+=System.currentTimeMillis()-pausedAtMs;pausedAtMs=0;} if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
         addMenuButton("MAIN MENU",()->showMainMenu());
@@ -206,14 +206,14 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     @Override public void onSensorChanged(SensorEvent event) {
         if(event.sensor.getType()!=Sensor.TYPE_ACCELEROMETER||game==null)return;
-        float raw=Math.max(-1f,Math.min(1f,-event.values[0]/4.2f));
+        float raw=Math.max(-1f,Math.min(1f,-event.values[1]/4.2f));
         tiltFiltered+=(raw-tiltFiltered)*0.18f;game.setTiltInput(tiltFiltered);
     }
     @Override public void onAccuracyChanged(Sensor sensor,int accuracy) { }
     @Override protected void onPause() {
         if(sensorManager!=null)sensorManager.unregisterListener(this);
         handler.removeCallbacks(raceTicker); handler.removeCallbacks(hudTicker);
-        if(game!=null) game.clearControls();
+        if(game!=null){ game.clearControls(); game.setTiltInput(0f); } tiltFiltered=0f;
         if(currentRace && raceStartMs>0 && pausedAtMs==0) pausedAtMs=System.currentTimeMillis();
         super.onPause();if(game!=null)game.onPause();
     }
