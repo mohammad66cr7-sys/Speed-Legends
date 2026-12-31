@@ -24,7 +24,7 @@ namespace SpeedLegends
             boostLight = lightObject.AddComponent<Light>();
             boostLight.type = LightType.Point;
             boostLight.color = boostColor;
-            boostLight.range = 5f;
+            boostLight.range = 3.5f;
             boostLight.intensity = 0f;
         }
 
@@ -38,9 +38,9 @@ namespace SpeedLegends
             main.loop = true; main.playOnAwake = false;
             main.startLifetime = .28f; main.startSpeed = 9f;
             main.startSize = .22f; main.startColor = boostColor;
-            main.maxParticles = 40;
+            main.maxParticles = 24;
             var emission = ps.emission;
-            emission.rateOverTime = 55f;
+            emission.rateOverTime = 32f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 14f; shape.radius = .12f;
@@ -55,7 +55,7 @@ namespace SpeedLegends
             SetPlaying(leftParticles, active);
             SetPlaying(rightParticles, active);
             if (boostLight != null)
-                boostLight.intensity = Mathf.MoveTowards(boostLight.intensity, active ? 3.2f : 0f, Time.deltaTime * 9f);
+                boostLight.intensity = Mathf.MoveTowards(boostLight.intensity, active ? 2.4f : 0f, Time.deltaTime * 9f);
         }
 
         private static void SetPlaying(ParticleSystem system, bool active)
