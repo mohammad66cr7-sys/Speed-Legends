@@ -85,10 +85,13 @@ namespace SpeedLegends
             float radius = Mathf.Max(0.2f, wheelColliders[0].radius);
             float torquePerWheel = motorForce * radius * 0.25f;
 
-            if (smoothedThrottle > 0.01f && speedKph < maxSpeedKph)
-                motorTorque = torquePerWheel * smoothedThrottle * nitroMultiplier;
-            else if (smoothedThrottle > 0.01f && speedKph < 0f)
-                motorTorque = torquePerWheel * smoothedThrottle * 0.55f;
+            if (smoothedThrottle > 0.01f)
+            {
+                if (speedKph >= 0f && speedKph < maxSpeedKph)
+                    motorTorque = torquePerWheel * smoothedThrottle * nitroMultiplier;
+                else if (speedKph < 0f)
+                    motorTorque = torquePerWheel * smoothedThrottle * 0.55f;
+            }
 
             if (smoothedBrake > 0.01f)
             {
