@@ -47,7 +47,7 @@ public static class SpeedLegendsRaceSetup
         {
             var opponent=(GameObject)PrefabUtility.InstantiatePrefab(prefab);
             opponent.name="AI Rival "+(i+1);
-            opponent.transform.position=new Vector3((i-1)*2.5f,3.1f,-13f-i*4f);
+            opponent.transform.position=new Vector3((i-1)*2.5f,1.9f,-13f-i*4f);
             var ai=opponent.AddComponent<RaceOpponentAI>();
             ai.SetWaypoints(waypoints);
             ai.SetRaceController(race);
