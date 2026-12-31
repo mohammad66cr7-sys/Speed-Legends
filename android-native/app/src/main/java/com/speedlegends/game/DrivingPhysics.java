@@ -6,10 +6,10 @@ public final class DrivingPhysics {
     public float lateralPosition;
     public float steering;
     public float heading;
-    private float nitroSeconds;
+    private float nitroRemaining = 2.4f;
 
     public void reset() {
-        speedKmh=0; lateralPosition=0; steering=0; heading=0; nitroSeconds=0;
+        speedKmh=0; lateralPosition=0; steering=0; heading=0; nitroRemaining=2.4f;
     }
 
     public void update(float dt, float steerInput, float throttle, float brake,
@@ -22,9 +22,11 @@ public final class DrivingPhysics {
         float steerRate=1f-(float)Math.exp(-dt*8.5f*car.handling);
         steering += (steerInput-steering)*steerRate;
 
-        boolean boosting=nitroPressed && nitroSeconds<2.4f;
-        if (boosting) nitroSeconds+=dt;
-        else nitroSeconds=Math.max(0,nitroSeconds-dt*0.32f);
+        float nitroCapacity=2.4f*car.nitro;
+        nitroRemaining=Math.min(nitroRemaining,nitroCapacity);
+        boolean boosting=nitroPressed && nitroRemaining>0f;
+        if (boosting) nitroRemaining=Math.max(0f,nitroRemaining-dt);
+        else nitroRemaining=Math.min(nitroCapacity,nitroRemaining+dt*0.32f);
 
         float max=145f*car.topSpeed+(boosting?34f:0f);
         float accel=throttle*(38f*car.acceleration)+(boosting?28f:0f);
@@ -42,8 +44,8 @@ public final class DrivingPhysics {
     }
 
     public boolean isNitroActive(boolean pressed) {
-        return pressed && nitroSeconds>0f && nitroSeconds<2.4f;
+        return pressed && nitroRemaining>0f;
     }
-    public float nitroRemaining() { return Math.max(0f,2.4f-nitroSeconds); }
+    public float nitroRemaining() { return nitroRemaining; }
     private static float clamp(float v,float lo,float hi) { return Math.max(lo,Math.min(hi,v)); }
 }
