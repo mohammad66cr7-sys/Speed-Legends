@@ -41,3 +41,10 @@ Do not mark the game release-ready until the verification steps above pass.
 - AI waypoint traversal now skips missing waypoint references rather than dereferencing a null Transform.
 - WheelCollider throttle logic now separates forward-speed and reverse-speed cases so the reverse recovery branch is reachable.
 - These are source-level corrections only. Unity compilation, Play Mode replay testing, collision testing, and Android device validation remain pending.
+
+
+## Garage UI polish pass
+- Garage vehicle preview now rotates using unscaled time, so its showcase animation continues while gameplay time is paused by the main menu.
+- Opening the garage no longer resets the selected vehicle index to the first car; the last browsed selection is retained when returning to the garage.
+- The preview instance is named after the selected vehicle to make runtime hierarchy inspection easier.
+- These changes have not yet been validated in Unity Play Mode or on an Android device.
