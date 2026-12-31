@@ -9,13 +9,18 @@ namespace SpeedLegends
     {
         public enum RaceState { Ready, Countdown, Racing, Finished }
 
-        [SerializeField] private float countdownSeconds = 3f;
+        [SerializeField, Min(1f)] private float countdownSeconds = 3f;
         [SerializeField] private UnityEvent onRaceStarted;
         [SerializeField] private UnityEvent onRaceFinished;
 
         public RaceState State { get; private set; } = RaceState.Ready;
         public float ElapsedSeconds { get; private set; }
         public event Action<int> CountdownTick;
+
+        private void Awake()
+        {
+            countdownSeconds = Mathf.Max(1f, countdownSeconds);
+        }
 
         public void BeginRace()
         {
