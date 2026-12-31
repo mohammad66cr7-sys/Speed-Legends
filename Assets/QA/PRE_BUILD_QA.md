@@ -69,3 +69,9 @@ Do not mark the game release-ready until the verification steps above pass.
 - Nitro duration and recharge settings are clamped to safe minimum values at initialization.
 - Race countdown duration is clamped to at least one second so zero/negative Inspector values cannot skip the countdown unexpectedly.
 - These are source-level defensive fixes only. Unity compilation, Play Mode tests, and Android device verification are still required.
+
+
+## Unity project dependency and generator readiness pass
+- Confirmed project editor metadata targets Unity 2022.3.62f1 and the package manifest declares the Input System, Cinemachine, TextMeshPro, UGUI, Physics, Audio, and Android JNI modules.
+- The 10-car garage generator now reuses existing VehicleDefinition and VehicleCatalog assets instead of trying to create duplicate assets on repeated runs. It updates the existing assets and marks them dirty before saving.
+- This is a source-level readiness improvement only. Unity package resolution, editor compilation, scene generation, and APK building still need to be run in Unity 2022.3.62f1.
