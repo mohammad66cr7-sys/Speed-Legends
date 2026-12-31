@@ -19,6 +19,8 @@ public sealed class VehicleController : MonoBehaviour
     private Rigidbody body;
     private float throttle;
     private float brake;
+    private float mobileThrottle;
+    private float mobileBrake;
     private float steer;
     private float steerTarget;
     private float nitroMultiplier = 1f;
@@ -46,10 +48,8 @@ public sealed class VehicleController : MonoBehaviour
         else steerTarget = keyboardSteer;
 
         steer = Mathf.MoveTowards(steer, steerTarget, steeringLerp * Time.deltaTime);
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) throttle = 1f;
-        else if (throttle < 0f) throttle = 0f;
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) brake = 1f;
-        else if (brake < 0f) brake = 0f;
+        throttle = Mathf.Max(mobileThrottle, (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) ? 1f : 0f);
+        brake = Mathf.Max(mobileBrake, (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? 1f : 0f);
         UpdateWheelVisuals();
     }
 
@@ -71,8 +71,8 @@ public sealed class VehicleController : MonoBehaviour
         }
     }
 
-    public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
-    public void SetBrake(float value) => brake = Mathf.Clamp01(value);
+    public void SetThrottle(float value) => mobileThrottle = Mathf.Clamp01(value);
+    public void SetBrake(float value) => mobileBrake = Mathf.Clamp01(value);
     public void SetSteering(float value) { steerTarget = Mathf.Clamp(value, -1f, 1f); useTiltSteering = false; }
     public void SetTiltEnabled(bool enabled) => useTiltSteering = enabled;
     public void SetNitroActive(bool active) => nitroMultiplier = active ? 1.35f : 1f;
