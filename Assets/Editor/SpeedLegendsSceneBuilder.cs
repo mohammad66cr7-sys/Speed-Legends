@@ -225,7 +225,36 @@ public static class SpeedLegendsSceneBuilder
         tree.transform.position = position;
         tree.transform.localScale = Vector3.one * scale;
         CreatePrimitiveChild(tree.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.1f, 0f), new Vector3(0.22f, 1.1f, 0.22f), trunk);
-        CreatePrimitiveChild(tree.transform, PrimitiveType.Cone, "Pine Crown", new Vector3(0f, 2.7f, 0f), new Vector3(1.35f, 2.5f, 1.35f), leaves);
+        CreateCone(tree.transform, "Pine Crown", new Vector3(0f, 2.7f, 0f), new Vector3(1.35f, 2.5f, 1.35f), leaves);
+    }
+
+
+    private static GameObject CreateCone(Transform parent, string name, Vector3 localPos, Vector3 localScale, Material material)
+    {
+        const int segments = 12;
+        var vertices = new Vector3[segments + 1];
+        var triangles = new int[segments * 3];
+        vertices[0] = new Vector3(0f, 0.5f, 0f);
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = (i / (float)segments) * Mathf.PI * 2f;
+            vertices[i + 1] = new Vector3(Mathf.Cos(angle) * 0.5f, -0.5f, Mathf.Sin(angle) * 0.5f);
+            int t = i * 3;
+            triangles[t] = 0;
+            triangles[t + 1] = i + 1;
+            triangles[t + 2] = ((i + 1) % segments) + 1;
+        }
+        var mesh = new Mesh { name = "Procedural Pine Cone" };
+        mesh.vertices = vertices;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        go.transform.localScale = localScale;
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>().sharedMaterial = material;
+        return go;
     }
 
     private static GameObject CreatePrimitiveChild(Transform parent, PrimitiveType type, string name, Vector3 localPos, Vector3 localScale, Material material)
