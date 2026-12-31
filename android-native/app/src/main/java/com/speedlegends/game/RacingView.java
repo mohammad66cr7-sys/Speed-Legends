@@ -19,6 +19,7 @@ public class RacingView extends GLSurfaceView {
         setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
     }
     public void setControl(int key, float value) { renderer.setControl(key, value); }
+    public void clearControls() { renderer.clearControls(); }
     public void setTiltInput(float value) { renderer.tiltInput = Math.max(-1f, Math.min(1f, value)); }
     public void setPaused(boolean paused) { renderer.paused = paused; }
     public void selectCar(int index) { queueEvent(() -> renderer.selectCar(index)); }
