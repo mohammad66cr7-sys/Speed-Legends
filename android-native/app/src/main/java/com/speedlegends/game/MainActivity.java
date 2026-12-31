@@ -88,7 +88,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         p.setMargins(0,5,0,5); overlay.addView(b,p);
     }
     private void showMainMenu() {
-        session.returnToMenu(); game.setPaused(true);
+        session.returnToMenu(); game.setPaused(true); game.clearControls();
         showOverlay("SPEED LEGENDS");
         overlay.addView(label("MOUNTAIN RACING  •  ANDROID",13));
         addMenuButton("GARAGE  /  10 CARS",()->showGarage());
@@ -168,7 +168,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         });return b;
     }
     private void showPauseMenu() {
-        session.pause(); if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
+        session.pause(); game.clearControls(); if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
         showOverlay("PAUSED");
         addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); if(currentRace && pausedAtMs>0){totalPausedMs+=System.currentTimeMillis()-pausedAtMs;pausedAtMs=0;} if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
         addMenuButton("MAIN MENU",()->showMainMenu());
@@ -206,6 +206,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override protected void onPause() {
         if(sensorManager!=null)sensorManager.unregisterListener(this);
         handler.removeCallbacks(raceTicker); handler.removeCallbacks(hudTicker);
+        if(game!=null) game.clearControls();
         if(currentRace && raceStartMs>0 && pausedAtMs==0) pausedAtMs=System.currentTimeMillis();
         super.onPause();if(game!=null)game.onPause();
     }
