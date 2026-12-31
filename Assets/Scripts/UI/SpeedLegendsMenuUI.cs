@@ -10,13 +10,14 @@ namespace SpeedLegends
         [SerializeField] private SpeedLegendsBootstrap bootstrap;
         [SerializeField] private VehicleCameraRig cameraRig;
         private Canvas canvas;
-        private GameObject mainPanel, garagePanel, hudPanel;
-        private Text titleText, carNameText, specsText, speedText, steeringModeText, sensitivityText;
+        private GameObject mainPanel, garagePanel, hudPanel, resultsPanel;
+        private Text titleText, carNameText, specsText, speedText, steeringModeText, sensitivityText, resultTimeText;
         private GameObject preview;
         private int selectedIndex;
         private MobileButtonInput mobileInput;
         private VehicleInput currentVehicleInput;
         private RaceEventController raceController;
+        private bool resultsShown;
 
         private void Start()
         {
@@ -33,6 +34,15 @@ namespace SpeedLegends
             {
                 if (steeringModeText != null) steeringModeText.text = currentVehicleInput.TiltEnabled ? "STEERING: TILT" : "STEERING: TOUCH";
                 if (sensitivityText != null) sensitivityText.text = "SENS " + currentVehicleInput.Sensitivity.ToString("0.00");
+            }
+
+            if (raceController != null && raceController.State == RaceEventController.RaceState.Finished && !resultsShown)
+            {
+                resultsShown = true;
+                Time.timeScale = 0f;
+                hudPanel.SetActive(false);
+                resultTimeText.text = "YOUR TIME\n" + raceController.ElapsedSeconds.ToString("0.00") + " SECONDS";
+                resultsPanel.SetActive(true);
             }
         }
 
@@ -79,6 +89,12 @@ namespace SpeedLegends
             Button(hudPanel.transform, "SENS −", new Vector2(.68f,.52f), DecreaseSensitivity, new Vector2(150,60));
             Button(hudPanel.transform, "SENS +", new Vector2(.86f,.52f), IncreaseSensitivity, new Vector2(150,60));
             Button(hudPanel.transform, "CALIBRATE", new Vector2(.77f,.43f), CalibrateTilt, new Vector2(220,60));
+
+            resultsPanel = Panel("Race Results", new Color(.015f,.025f,.045f,.94f));
+            Label(resultsPanel.transform, "RACE COMPLETE", 64, new Vector2(.1f,.62f), new Vector2(.9f,.82f));
+            resultTimeText = Label(resultsPanel.transform, "YOUR TIME\n0.00 SECONDS", 38, new Vector2(.2f,.40f), new Vector2(.8f,.60f));
+            Button(resultsPanel.transform, "RETURN TO MENU", new Vector2(.5f,.22f), ShowMain, new Vector2(500,120));
+            resultsPanel.SetActive(false);
         }
 
         private GameObject Panel(string name, Color color)
@@ -157,12 +173,15 @@ namespace SpeedLegends
             if (raceController == null) raceController = FindObjectOfType<RaceEventController>();
             if (raceController != null) raceController.ResetRace();
             Time.timeScale = 0f;
+            resultsShown = false;
             mainPanel.SetActive(true); garagePanel.SetActive(false); hudPanel.SetActive(false);
+            if (resultsPanel != null) resultsPanel.SetActive(false);
             if (preview != null) preview.SetActive(false);
         }
         private void ShowGarage()
         {
             mainPanel.SetActive(false);garagePanel.SetActive(true);hudPanel.SetActive(false);
+            if (resultsPanel != null) resultsPanel.SetActive(false);
             selectedIndex=0;RefreshGarage();
         }
         private void RefreshGarage()
@@ -198,6 +217,8 @@ namespace SpeedLegends
             Time.timeScale = 1f;
             if(preview!=null)preview.SetActive(false);
             bootstrap.StartFreeDrive();
+            resultsShown = false;
+            if (resultsPanel != null) resultsPanel.SetActive(false);
             mainPanel.SetActive(false);garagePanel.SetActive(false);hudPanel.SetActive(true);
             mobileInput=bootstrap.CurrentMobileInput;
             currentVehicleInput=mobileInput==null?null:mobileInput.GetComponent<VehicleInput>();
