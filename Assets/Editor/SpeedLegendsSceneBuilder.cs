@@ -104,6 +104,7 @@ public static class SpeedLegendsSceneBuilder
 
         var manager = new GameObject("Game Manager");
         manager.AddComponent<MobilePerformanceProfile>();
+        manager.AddComponent<MobileQualityConfigurator>();
         var bootstrap = manager.AddComponent<SpeedLegendsBootstrap>();
         SetObjectReference(bootstrap, "playerVehiclePrefab", AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
         SetObjectReference(bootstrap, "spawnPoint", spawn.transform);
@@ -231,6 +232,7 @@ public static class SpeedLegendsSceneBuilder
         var brakeLights = root.AddComponent<VehicleBrakeLights>();
         SetObjectArrayReference(brakeLights, "tailLightRenderers", tailLightRenderers);
         root.AddComponent<VehicleAudioFeedback>();
+        root.AddComponent<ProceduralVehicleAudio>();
         return root;
     }
 
