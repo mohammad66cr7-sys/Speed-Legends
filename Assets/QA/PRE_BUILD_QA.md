@@ -1,0 +1,34 @@
+# Speed Legends — Pre-Build QA Audit
+
+This is a source-level audit checklist. It is not a Unity compile report or a device test report.
+
+## Fixes applied in this audit
+
+- Player spawn height changed from 3.1 m to 1.9 m to place the WheelCollider contact region close to the road surface at the starting section.
+- AI rival spawn height changed to the same 1.9 m baseline.
+- The race scene installer now removes its previously generated race objects before rebuilding them, preventing duplicate race controllers, rivals, checkpoints, finish triggers, and HUD objects when the menu command is run more than once.
+- Brake-light renderer wiring, four-wheel collider array wiring, anti-roll code, countdown HUD subscription, and checkpoint sequence were reviewed at source level.
+
+## Unity Editor verification still required
+
+1. Open the project with Unity 2022.3.62f1.
+2. Run **Speed Legends → Build Mountain Drive Scene**.
+3. Run **Speed Legends → Build 10 Car Garage**.
+4. Run **Speed Legends → Install Main Menu and Garage UI**.
+5. Run **Speed Legends → Install Race Event** twice; confirm there is still only one race controller, three AI rivals, three checkpoints, one finish trigger, and one race HUD.
+6. Open Console and resolve every compiler error and runtime exception.
+7. Enter Play Mode: confirm the player car settles onto the road without a large initial drop, wheels stay aligned, steering and braking work, brake lamps illuminate, and nitro particles/light only activate during boost.
+8. Test all ten garage entries and confirm each selected prefab is spawned.
+9. Run a race repeatedly: countdown, ordered checkpoints, finish, return to menu, and restart.
+10. Profile on a low/mid-range Android device; tune WheelCollider suspension, AI, shadows, particles, and frame rate from measurements.
+11. Build and install an Android APK, then test tilt calibration, touch controls, camera switching, audio, pause/resume, and stability on-device.
+
+## Known limitations before release
+
+- Vehicle meshes are procedural blockouts, not final high-detail car models.
+- Engine and nitro audio hooks have no bundled audio clips yet.
+- Race result UI is currently a simple finish-time HUD, not a full podium/results screen.
+- AI driving, road/collider alignment, WheelCollider tuning, and anti-roll behaviour have not been validated in Unity.
+- No Unity compilation, Play Mode run, Android profiling, APK build, or physical-device test has been completed by this source audit.
+
+Do not mark the game release-ready until the verification steps above pass.
