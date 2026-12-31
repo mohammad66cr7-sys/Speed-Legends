@@ -13,6 +13,7 @@ namespace SpeedLegends
         [SerializeField] private float waypointReachDistance = 9f;
         private Rigidbody body;
         private int index;
+        private bool reachedRouteEnd;
 
         private void Awake()
         {
@@ -22,7 +23,7 @@ namespace SpeedLegends
             body.collisionDetectionMode = CollisionDetectionMode.Continuous;
         }
 
-        public void SetWaypoints(Transform[] points) { waypoints = points; index = 0; }
+        public void SetWaypoints(Transform[] points) { waypoints = points; index = 0; reachedRouteEnd = false; }
         public void SetRaceController(RaceEventController controller) => race = controller;
 
         private void FixedUpdate()
@@ -34,17 +35,29 @@ namespace SpeedLegends
             flatTarget.y = 0f;
             if (flatTarget.magnitude < waypointReachDistance)
             {
-                index = (index + 1) % waypoints.Length;
-                point = waypoints[index];
-                flatTarget = point.position - transform.position;
-                flatTarget.y = 0f;
+                if (index >= waypoints.Length - 1)
+                    reachedRouteEnd = true;
+                else
+                {
+                    index++;
+                    point = waypoints[index];
+                    flatTarget = point.position - transform.position;
+                    flatTarget.y = 0f;
+                }
+            }
+            if (reachedRouteEnd)
+            {
+                body.velocity = Vector3.MoveTowards(body.velocity, Vector3.zero, 12f * Time.fixedDeltaTime);
+                return;
             }
             if (flatTarget.sqrMagnitude < .1f) return;
             float angle = Vector3.SignedAngle(transform.forward, flatTarget.normalized, Vector3.up);
             float steer = Mathf.Clamp(angle / 45f, -1f, 1f);
             float speed = body.velocity.magnitude * 3.6f;
-            if (speed < targetSpeedKph)
+            if (speed < targetSpeedKph - 2f)
                 body.AddForce(transform.forward * acceleration, ForceMode.Force);
+            else if (speed > targetSpeedKph + 4f)
+                body.AddForce(-body.velocity.normalized * acceleration * 0.65f, ForceMode.Force);
             body.AddForce(-transform.right * Vector3.Dot(body.velocity, transform.right) * 3.2f, ForceMode.Acceleration);
             body.MoveRotation(Quaternion.Slerp(body.rotation,
                 Quaternion.LookRotation(flatTarget.normalized, Vector3.up),
