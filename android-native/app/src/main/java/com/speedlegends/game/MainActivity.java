@@ -17,6 +17,8 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 
 public class MainActivity extends Activity implements SensorEventListener {
     private SensorManager sensorManager;
@@ -29,11 +31,14 @@ public class MainActivity extends Activity implements SensorEventListener {
     private int selectedCar=0;
     private final GameSession session=new GameSession();
     private final Handler handler=new Handler(Looper.getMainLooper());
-    private TextView raceInfo;
+    private TextView raceInfo, speedInfo;
+    private ToneGenerator tones;
+    private int lastCountdown=-1;
     private int nextCheckpoint=0;
     private boolean currentRace=false;
     private long raceStartMs=0;
     private final Runnable raceTicker=new Runnable(){ public void run(){ updateRace(); if(session.mode()==GameSession.Mode.COUNTDOWN||session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,100); }};
+    private final Runnable hudTicker=new Runnable(){ public void run(){ if(game!=null && speedInfo!=null) speedInfo.setText(((int)game.getSpeed())+" KM/H"); if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.COUNTDOWN || session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,150); }};
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,6 +46,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        try { tones=new ToneGenerator(AudioManager.STREAM_MUSIC,55); } catch(Exception ignored) { tones=null; }
         sensorManager=(SensorManager)getSystemService(SENSOR_SERVICE);
         if(sensorManager!=null) accelerometer=sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         root=new FrameLayout(this);
@@ -113,17 +119,21 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void startFreeDrive() {
         handler.removeCallbacks(raceTicker); currentRace=false; session.startFreeDrive(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(false);
         if(raceInfo!=null) raceInfo.setText("FREE DRIVE");
+        handler.post(hudTicker);
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
     private void startRace(int index) {
         handler.removeCallbacks(raceTicker); currentRace=true; session.startRace(index,System.currentTimeMillis());
         nextCheckpoint=0; raceStartMs=System.currentTimeMillis(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(true);
         if(raceInfo!=null) raceInfo.setText("3");
+        lastCountdown=-1; handler.post(hudTicker);
         handler.post(raceTicker);
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
     private void addDrivingHud() {
         raceInfo=label("READY",18); raceInfo.setBackgroundColor(0x99000000);
+        speedInfo=label("0 KM/H",16); speedInfo.setBackgroundColor(0x99000000);
+        FrameLayout.LayoutParams si=new FrameLayout.LayoutParams(150,42,Gravity.TOP|Gravity.LEFT); si.topMargin=52; si.leftMargin=8; root.addView(speedInfo,si);
         FrameLayout.LayoutParams ri=new FrameLayout.LayoutParams(260,48,Gravity.TOP|Gravity.CENTER_HORIZONTAL); ri.topMargin=4; root.addView(raceInfo,ri);
         TextView brand=label("SPEED LEGENDS",17);
         brand.setBackgroundColor(0x99000000);
@@ -165,8 +175,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         long now=System.currentTimeMillis();
         if(session.mode()==GameSession.Mode.COUNTDOWN) {
             int n=session.countdownNumber(now);
-            if(n>0) { raceInfo.setText(String.valueOf(n)); game.setPaused(true); }
-            else { raceInfo.setText("GO!"); game.setPaused(false); }
+            if(n>0) { raceInfo.setText(String.valueOf(n)); game.setPaused(true); if(lastCountdown!=n){ tone(ToneGenerator.TONE_PROP_BEEP,110); lastCountdown=n; } }
+            else { raceInfo.setText("GO!"); game.setPaused(false); if(lastCountdown!=0){tone(ToneGenerator.TONE_PROP_ACK,220);lastCountdown=0;} }
             return;
         }
         if(session.mode()==GameSession.Mode.RACE) {
@@ -178,6 +188,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             raceInfo.setText("RACE "+(session.raceIndex()+1)+"   LAP "+Math.min(session.lap(),2)+"/2   CP "+(session.checkpoint()+1)+"/5");
         }
     }
+    private void tone(int type,int duration) { if(tones!=null) tones.startTone(type,duration); }
     private void showResults(long elapsed) {
         showOverlay("RACE COMPLETE");
         overlay.addView(label("TIME  "+(elapsed/1000)+" s",20));
@@ -192,12 +203,14 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override public void onAccuracyChanged(Sensor sensor,int accuracy) { }
     @Override protected void onPause() {
         if(sensorManager!=null)sensorManager.unregisterListener(this);
-        handler.removeCallbacks(raceTicker);
+        handler.removeCallbacks(raceTicker); handler.removeCallbacks(hudTicker);
         super.onPause();if(game!=null)game.onPause();
     }
+    @Override protected void onDestroy() { if(tones!=null){tones.release();tones=null;} super.onDestroy(); }
     @Override protected void onResume() {
         super.onResume();if(game!=null)game.onResume();
         if(sensorManager!=null&&accelerometer!=null)
             sensorManager.registerListener(this,accelerometer,SensorManager.SENSOR_DELAY_GAME);
+        if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.RACE || session.mode()==GameSession.Mode.COUNTDOWN) handler.post(hudTicker);
     }
 }
