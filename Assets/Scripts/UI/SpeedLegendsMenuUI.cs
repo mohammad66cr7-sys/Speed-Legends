@@ -152,7 +152,14 @@ namespace SpeedLegends
         private void DecreaseSensitivity(){if(mobileInput!=null)mobileInput.DecreaseSensitivity();}
         private void CalibrateTilt(){if(mobileInput!=null)mobileInput.CalibrateTilt();}
 
-        private void ShowMain(){mainPanel.SetActive(true);garagePanel.SetActive(false);hudPanel.SetActive(false);if(preview!=null)preview.SetActive(false);}
+        private void ShowMain()
+        {
+            if (raceController == null) raceController = FindObjectOfType<RaceEventController>();
+            if (raceController != null) raceController.ResetRace();
+            Time.timeScale = 0f;
+            mainPanel.SetActive(true); garagePanel.SetActive(false); hudPanel.SetActive(false);
+            if (preview != null) preview.SetActive(false);
+        }
         private void ShowGarage()
         {
             mainPanel.SetActive(false);garagePanel.SetActive(true);hudPanel.SetActive(false);
@@ -188,6 +195,7 @@ namespace SpeedLegends
         }
         private void StartDrive()
         {
+            Time.timeScale = 1f;
             if(preview!=null)preview.SetActive(false);
             bootstrap.StartFreeDrive();
             mainPanel.SetActive(false);garagePanel.SetActive(false);hudPanel.SetActive(true);
@@ -195,6 +203,8 @@ namespace SpeedLegends
             currentVehicleInput=mobileInput==null?null:mobileInput.GetComponent<VehicleInput>();
             if(currentVehicleInput!=null)currentVehicleInput.CalibrateTilt();
         }
+        private void OnDestroy() { Time.timeScale = 1f; }
+
         private void StartRace()
         {
             StartDrive();
