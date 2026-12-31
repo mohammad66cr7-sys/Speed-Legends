@@ -18,12 +18,12 @@ public class RacingView extends GLSurfaceView {
         setRenderer(renderer);
         setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
     }
-    public void setControl(int key, float value) { renderer.controls[key] = value; }
+    public void setControl(int key, float value) { renderer.controls[key] = value; }\n    public void setTiltInput(float value) { renderer.tiltInput = Math.max(-1f, Math.min(1f, value)); }
     public void setPaused(boolean paused) { renderer.paused = paused; }
     public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 2; }
 
     private static class RaceRenderer implements Renderer {
-        final float[] controls = new float[5];
+        final float[] controls = new float[5];\n        volatile float tiltInput = 0f;
         final float[] projection = new float[16], view = new float[16], model = new float[16], vp = new float[16], mvp = new float[16];
         int program, pos, color, matrix;
         FloatBuffer cube;
@@ -63,7 +63,7 @@ public class RacingView extends GLSurfaceView {
         @Override public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl){
             long now=System.nanoTime(); float dt=last==0?0.016f:Math.min(0.04f,(now-last)/1e9f); last=now;
             if(!paused){
-                float target=(controls[RIGHT]-controls[LEFT]);
+                float touchSteer=(controls[RIGHT]-controls[LEFT]);\n                float target=Math.abs(touchSteer)>0.05f?touchSteer:tiltInput;
                 physics.update(dt,target,controls[GAS],controls[BRAKE],controls[NITRO]>0,selectedCar);
                 steer=physics.steering;
                 speed=physics.speedKmh;
