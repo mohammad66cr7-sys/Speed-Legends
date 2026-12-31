@@ -25,7 +25,7 @@ public class RacingView extends GLSurfaceView {
     public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 3; }
     public float getDistance() { return renderer.distance; }
     public float getSpeed() { return renderer.speed; }
-    public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.speed=0; }); }
+    public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.distance=0; renderer.speed=0; renderer.steer=0; renderer.yaw=0; renderer.tiltInput=0; renderer.last=0; for(int i=0;i<renderer.controls.length;i++) renderer.controls[i]=0f; }); }
 
     private static class RaceRenderer implements Renderer {
         final float[] controls = new float[5];
@@ -91,20 +91,20 @@ public class RacingView extends GLSurfaceView {
             Matrix.setLookAtM(view,0,camX,camY,camZ,(float)Math.sin(yaw)*2f,lookY,lookZ,0,1,0);
             Matrix.multiplyMM(vp,0,projection,0,view,0);
             draw(0,-1.15f,carZ+8,90,0.15f,90,0.18f,0.43f,0.20f,1); // terrain
-            for(int i=-2;i<22;i++){
+            for(int i=-1;i<15;i++){
                 float z=carZ+(i*8);
                 float bend=(float)Math.sin((z+carZ)*0.018f)*2.1f;
                 float roadX=bend;
                 draw(roadX,-0.22f,z,7.0f,0.18f,4.2f,0.20f,0.21f,0.24f,1);
                 draw(roadX-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
                 draw(roadX+3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
-                if(i%2==0){
+                if(i%3==0){
                     draw(roadX-10f,2.4f,z+3,5.5f,4.8f,5.5f,0.30f,0.39f,0.34f,1);
                     draw(roadX+10f,2.8f,z+4,6.0f,5.5f,6.0f,0.34f,0.40f,0.36f,1);
                     draw(roadX-15f,4.0f,z+5,7.0f,7.5f,7.0f,0.38f,0.43f,0.42f,1);
                     draw(roadX+16f,4.5f,z+6,8.0f,8.0f,8.0f,0.36f,0.42f,0.40f,1);
                 }
-                if(i%3==0){
+                if(i%4==0){
                     draw(roadX-6.5f,0.7f,z+2,0.32f,1.0f,0.32f,0.28f,0.18f,0.10f,1);
                     draw(roadX-6.5f,2.0f,z+2,1.25f,1.6f,1.25f,0.10f,0.34f,0.16f,1);
                     draw(roadX+6.5f,0.7f,z+3,0.32f,1.0f,0.32f,0.28f,0.18f,0.10f,1);
