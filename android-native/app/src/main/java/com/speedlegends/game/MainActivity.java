@@ -121,6 +121,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void startFreeDrive() {
         handler.removeCallbacks(raceTicker); currentRace=false; session.startFreeDrive(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(false);
         if(raceInfo!=null) raceInfo.setText("FREE DRIVE");
+        handler.removeCallbacks(hudTicker);
         handler.post(hudTicker);
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
@@ -128,7 +129,9 @@ public class MainActivity extends Activity implements SensorEventListener {
         handler.removeCallbacks(raceTicker); currentRace=true; session.startRace(index,System.currentTimeMillis());
         nextCheckpoint=0; raceStartMs=0; pausedAtMs=0; totalPausedMs=0; game.resetRun(); game.setRaceIndex(index); game.selectCar(selectedCar); game.setPaused(true);
         if(raceInfo!=null) raceInfo.setText("3");
-        lastCountdown=-1; handler.post(hudTicker);
+        lastCountdown=-1;
+        handler.removeCallbacks(hudTicker);
+        handler.post(hudTicker);
         handler.post(raceTicker);
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
