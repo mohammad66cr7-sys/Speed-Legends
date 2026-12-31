@@ -48,3 +48,10 @@ Do not mark the game release-ready until the verification steps above pass.
 - Opening the garage no longer resets the selected vehicle index to the first car; the last browsed selection is retained when returning to the garage.
 - The preview instance is named after the selected vehicle to make runtime hierarchy inspection easier.
 - These changes have not yet been validated in Unity Play Mode or on an Android device.
+
+
+## Mobile environment optimization pass
+- Procedural mountain scenery generation was reduced from 22 to 16 distant mountain meshes, 90 to 72 pine trees, and 36 to 28 roadside boulders.
+- Decorative pine-trunk colliders are removed because they do not need to participate in vehicle physics.
+- The default mobile profile now targets 45 FPS, reduces shadow distance from 65 m to 45 m, and lowers LOD bias from 1.1 to 0.85 as a conservative starting point for mid/low-range devices.
+- These are source-level performance adjustments, not measured performance results. Rebuild the generated scene in Unity before profiling; existing generated scenes do not automatically receive the generator changes.
