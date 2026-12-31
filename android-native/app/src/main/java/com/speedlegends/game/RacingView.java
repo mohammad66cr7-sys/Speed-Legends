@@ -43,6 +43,7 @@ public class RacingView extends GLSurfaceView {
         final float[] projection = new float[16], view = new float[16], model = new float[16], vp = new float[16], mvp = new float[16];
         int program, pos, color, matrix;
         FloatBuffer cube;
+        FloatBuffer pyramid;
         volatile float carZ=0, steer=0, speed=0, yaw=0;
         volatile float distance=0;
         final DrivingPhysics physics = new DrivingPhysics();
@@ -71,6 +72,14 @@ public class RacingView extends GLSurfaceView {
             matrix=GLES20.glGetUniformLocation(program,"uMvp");
             ByteBuffer bb=ByteBuffer.allocateDirect(cubeVertices.length*4).order(ByteOrder.nativeOrder());
             cube=bb.asFloatBuffer(); cube.put(cubeVertices).position(0);
+            float[] pyramidVertices = {
+                -1,0,-1, 1,0,-1, 0,2,0,
+                1,0,-1, 1,0,1, 0,2,0,
+                1,0,1, -1,0,1, 0,2,0,
+                -1,0,1, -1,0,-1, 0,2,0
+            };
+            ByteBuffer pb=ByteBuffer.allocateDirect(pyramidVertices.length*4).order(ByteOrder.nativeOrder());
+            pyramid=pb.asFloatBuffer(); pyramid.put(pyramidVertices).position(0);
         }
         int link(String v,String f){
             int a=GLES20.glCreateShader(GLES20.GL_VERTEX_SHADER); GLES20.glShaderSource(a,v); GLES20.glCompileShader(a);
@@ -118,16 +127,16 @@ public class RacingView extends GLSurfaceView {
                 draw(roadX-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
                 draw(roadX+3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
                 if(i%3==0){
-                    draw(roadX-10f,2.4f,z+3,5.5f,4.8f,5.5f,0.30f,0.39f,0.34f,1);
-                    draw(roadX+10f,2.8f,z+4,6.0f,5.5f,6.0f,0.34f,0.40f,0.36f,1);
-                    draw(roadX-15f,4.0f,z+5,7.0f,7.5f,7.0f,0.38f,0.43f,0.42f,1);
-                    draw(roadX+16f,4.5f,z+6,8.0f,8.0f,8.0f,0.36f,0.42f,0.40f,1);
+                    drawPyramid(roadX-10f,0.0f,z+3,6.5f,7.0f,6.0f,0.28f,0.36f,0.32f);
+                    drawPyramid(roadX+10f,0.0f,z+4,7.0f,8.0f,6.5f,0.32f,0.40f,0.35f);
+                    drawPyramid(roadX-16f,0.0f,z+5,8.5f,10.0f,8.0f,0.36f,0.42f,0.40f);
+                    drawPyramid(roadX+17f,0.0f,z+6,9.0f,11.0f,8.5f,0.34f,0.40f,0.38f);
                 }
                 if(i%4==0){
-                    draw(roadX-6.5f,0.7f,z+2,0.32f,1.0f,0.32f,0.28f,0.18f,0.10f,1);
-                    draw(roadX-6.5f,2.0f,z+2,1.25f,1.6f,1.25f,0.10f,0.34f,0.16f,1);
-                    draw(roadX+6.5f,0.7f,z+3,0.32f,1.0f,0.32f,0.28f,0.18f,0.10f,1);
-                    draw(roadX+6.5f,2.0f,z+3,1.25f,1.6f,1.25f,0.10f,0.34f,0.16f,1);
+                    draw(roadX-6.5f,0.7f,z+2,0.22f,0.8f,0.22f,0.28f,0.18f,0.10f,1);
+                    drawPyramid(roadX-6.5f,1.1f,z+2,1.15f,2.5f,1.15f,0.08f,0.30f,0.13f);
+                    draw(roadX+6.5f,0.7f,z+3,0.22f,0.8f,0.22f,0.28f,0.18f,0.10f,1);
+                    drawPyramid(roadX+6.5f,1.1f,z+3,1.15f,2.5f,1.15f,0.07f,0.28f,0.12f);
                 }
             }
             float cx=physics.lateralPosition;
@@ -144,6 +153,19 @@ public class RacingView extends GLSurfaceView {
                 draw(cx+side*0.86f,0.30f,carZ+front*1.25f,0.18f,0.34f,0.42f,0.04f,0.04f,0.05f,1);
         }
         void selectCar(int index) { if(index>=0 && index<CarCatalog.CARS.length) selectedCar=CarCatalog.CARS[index]; }
+        void drawPyramid(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){
+            Matrix.setIdentityM(model,0);
+            Matrix.translateM(model,0,x,y,z);
+            Matrix.scaleM(model,0,sx,sy,sz);
+            Matrix.multiplyMM(mvp,0,vp,0,model,0);
+            GLES20.glUniformMatrix4fv(matrix,1,false,mvp,0);
+            GLES20.glUniform4f(color,r,g,b,1f);
+            pyramid.position(0);
+            GLES20.glEnableVertexAttribArray(pos);
+            GLES20.glVertexAttribPointer(pos,3,GLES20.GL_FLOAT,false,0,pyramid);
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,12);
+            GLES20.glDisableVertexAttribArray(pos);
+        }
         void draw(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b,float a){
             Matrix.setIdentityM(model,0); Matrix.translateM(model,0,x,y,z); Matrix.scaleM(model,0,sx,sy,sz);
             Matrix.multiplyMM(mvp,0,vp,0,model,0);
