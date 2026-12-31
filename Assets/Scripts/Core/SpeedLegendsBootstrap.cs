@@ -7,8 +7,14 @@ namespace SpeedLegends
         [SerializeField] private GameObject playerVehiclePrefab;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private VehicleCameraRig cameraRig;
-
         private GameObject spawnedVehicle;
+
+        public void SetSelectedVehicle(GameObject prefab)
+        {
+            if (prefab == null) return;
+            playerVehiclePrefab = prefab;
+            if (spawnedVehicle != null) StartFreeDrive();
+        }
 
         public void StartFreeDrive()
         {
@@ -17,12 +23,9 @@ namespace SpeedLegends
                 Debug.LogError("Speed Legends: assign a vehicle prefab and spawn point in the scene.");
                 return;
             }
-
             if (spawnedVehicle != null) Destroy(spawnedVehicle);
             spawnedVehicle = Instantiate(playerVehiclePrefab, spawnPoint.position, spawnPoint.rotation);
-
-            if (cameraRig != null)
-                cameraRig.SetTarget(spawnedVehicle.transform);
+            if (cameraRig != null) cameraRig.SetTarget(spawnedVehicle.transform);
         }
 
         public void RestartDrive() => StartFreeDrive();
