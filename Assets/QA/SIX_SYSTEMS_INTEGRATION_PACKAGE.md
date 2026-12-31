@@ -1,45 +1,27 @@
-# SPEED LEGENDS — Integrated Six-Systems Package
+# SPEED LEGENDS — Six-Systems Integration Status
 
-This package consolidates the six agreed systems into one Unity project scope. It is an implementation contract and QA checklist, not a claim that the game has already passed runtime testing.
+This repository contains a Unity 2022.3 LTS Android project and generated procedural prototype content. This document separates committed source features from production requirements and device-verified acceptance.
 
-## 1. 3D engine and mountain environment
-- Unity 2022.3 LTS, Android landscape, ARM64 release target.
-- Winding asphalt mountain road, visible center/edge markings, safety barriers, roadside rocks, pine forest, distant mountain silhouettes, valley depth, directional lighting and atmospheric fog.
-- Keep collision geometry on the road and required barriers only; decorative foliage and distant scenery must not carry colliders.
-- Use real optimized meshes, PBR materials and texture maps for the final art pass. Procedural primitives are a fallback/prototype, not production-quality car or environment art.
-- Keep the environment in reusable prefabs and use LODs/occlusion where practical.
+## Integrated systems
+1. **Mountain environment:** procedural winding road, road markings, safety barriers, pine-tree silhouettes, boulders, distant mountain forms, directional light and atmospheric fog. These are prototype geometry, not production art assets.
+2. **Garage:** ten vehicle definitions and generated vehicle prefabs, with distinct paint, proportions and performance values. They share a procedural base model; licensed production vehicle meshes are still required for final visual quality.
+3. **Driving:** Rigidbody vehicle controller, WheelCollider suspension, steering, throttle, brake/reverse, touch/tilt input, calibration, sensitivity, nitro energy and camera switching. Input is released on application focus/pause loss.
+4. **Modes:** free drive and race flow with countdown, checkpoints, AI rivals, timer and finish/results. The current generated scene has one race route; three separately authored/configured routes remain a release requirement.
+5. **UI:** main menu, garage, HUD, steering mode/sensitivity/calibration, pause/menu return and results. Live speed and nitro energy are surfaced; race countdown and GO feedback are shown.
+6. **Audio/VFX:** procedural engine and nitro fallback audio, brake-light feedback and nitro effects. Authored engine, tire, collision, ambience and music assets remain a production-art/audio requirement.
 
-## 2. Ten-car garage
-- Ten selectable entries with distinct names, paint colors, performance values and a live preview.
-- Each selection must instantiate the same prefab used by the driving scene; speed, acceleration and handling values must affect the actual vehicle controller.
-- Production acceptance requires ten visibly distinct, licensed 3D vehicle meshes, glass, wheels/rims, lamps and material sets. A recolored shared prototype mesh does not satisfy this visual requirement.
+## Performance and release targets
+- Android 8+, landscape, ARM64.
+- Scalable mobile quality, 30/60 FPS target, controlled shadow distance and limited expensive lighting.
+- APK size target below 300 MB using compressed textures/audio and optimized meshes.
+- No quality reduction by bundling: all six systems remain in scope.
 
-## 3. Driving and controls
-- Rigidbody/WheelCollider vehicle controller; throttle, brake/reverse, steering, grip, suspension, anti-roll, downforce and collision response.
-- Touch controls and optional accelerometer steering, with neutral calibration and adjustable sensitivity.
-- Nitro changes acceleration/speed, energy state, exhaust particles/light and audio together.
-- Four camera perspectives are supported by the camera rig; camera switching must remain available in free drive and races.
-- All touch inputs must release on focus loss, pause and app backgrounding.
+## Acceptance gates (not yet claimed as passed)
+- Unity import and C# compilation.
+- Generate scene, all ten car prefabs/catalog, menu and race setup without errors.
+- Play Mode: garage selection affects actual car; free drive; throttle/brake/reverse; touch and tilt; calibration; nitro; all camera modes; race countdown/checkpoints/finish/results; reset and pause.
+- Three distinct race routes and corresponding AI waypoint sets.
+- Android CI build, installation/launch on Android 8+ device, frame-time/memory/thermal profiling.
+- Production-quality licensed 3D vehicle/environment assets and authored audio.
 
-## 4. Game modes and race flow
-- Free Drive plus Race 1, Race 2 and Race 3.
-- Race flow: countdown, start, checkpoints/laps, timer, opponents, finish and results.
-- Each race must have its own route/track configuration and opponent waypoint set; a different menu label on the same route is not a distinct race.
-- Race reset must clear timer, checkpoint progress, opponent progress and controls.
-
-## 5. UI and player feedback
-- Main menu, garage/car selection, mode selection, settings, in-race HUD, pause and results.
-- HUD values must read live speed, nitro, race time, lap/checkpoint and position state.
-- Controls must be large enough for landscape phone use and must visibly indicate active input.
-- Settings include steering mode, tilt calibration/sensitivity and audio levels.
-
-## 6. Sound and visual effects
-- Engine pitch follows speed; nitro audio follows boost state; brake lamps follow braking; nitro exhaust particles/light follow boost.
-- Final content should include authored engine, tire, brake, collision, ambience, menu and race audio assets with separate volume controls.
-- Generated procedural audio is a functional fallback only; it does not replace authored vehicle sound design.
-
-## Mobile performance and release acceptance
-- Target Android 8+ and ARM64; scalable quality profile, 30/60 FPS target, limited real-time lights, controlled shadow distance, pooled effects and no per-frame allocations in hot gameplay paths.
-- APK size target: under 300 MB, without sacrificing required systems; use compressed textures/audio and mesh LODs.
-- Required verification: Unity import/compile, scene generation, Play Mode checks for every mode and control, Android CI build, install/launch on Android 8+ device, and profiling for frame pacing, memory and thermal behavior.
-- Do not call the game complete or tested until these checks pass.
+**Status:** source-level work only. No Unity Editor compile, Play Mode, Android build, or physical-device validation is asserted by this file.

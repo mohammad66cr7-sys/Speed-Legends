@@ -11,7 +11,8 @@ namespace SpeedLegends
         [SerializeField] private VehicleCameraRig cameraRig;
         private Canvas canvas;
         private GameObject mainPanel, garagePanel, hudPanel, resultsPanel;
-        private Text titleText, carNameText, specsText, speedText, steeringModeText, sensitivityText, resultTimeText;
+        private Text titleText, carNameText, specsText, speedText, nitroText, countdownText, steeringModeText, sensitivityText, resultTimeText;
+        private float goMessageUntil;
         private GameObject preview;
         private int selectedIndex;
         private MobileButtonInput mobileInput;
@@ -22,6 +23,8 @@ namespace SpeedLegends
         private void Start()
         {
             BuildInterface();
+            raceController = FindObjectOfType<RaceEventController>();
+            if (raceController != null) raceController.CountdownTick += HandleCountdownTick;
             ShowMain();
         }
 
@@ -30,6 +33,13 @@ namespace SpeedLegends
             if (preview != null) preview.transform.Rotate(Vector3.up, 22f * Time.unscaledDeltaTime, Space.World);
             if (speedText != null && bootstrap != null)
                 speedText.text = bootstrap.CurrentSpeedKph.ToString("0") + " KM/H";
+            if (nitroText != null && bootstrap != null)
+            {
+                int energy = Mathf.RoundToInt(bootstrap.CurrentNitroEnergy01 * 100f);
+                nitroText.text = "NITRO " + energy + "%" + (bootstrap.CurrentNitroBoosting ? "  BOOST" : "");
+            }
+            if (countdownText != null && raceController != null && raceController.State == RaceEventController.RaceState.Racing && Time.unscaledTime > goMessageUntil)
+                countdownText.gameObject.SetActive(false);
             if (currentVehicleInput != null)
             {
                 if (steeringModeText != null) steeringModeText.text = currentVehicleInput.TiltEnabled ? "STEERING: TILT" : "STEERING: TOUCH";
@@ -76,6 +86,9 @@ namespace SpeedLegends
 
             hudPanel = Panel("Driving HUD", new Color(0,0,0,0));
             speedText = Label(hudPanel.transform, "0 KM/H", 38, new Vector2(.36f,.86f), new Vector2(.64f,.98f));
+            nitroText = Label(hudPanel.transform, "NITRO 100%", 22, new Vector2(.68f,.90f), new Vector2(.92f,.97f));
+            countdownText = Label(hudPanel.transform, "", 76, new Vector2(.35f,.40f), new Vector2(.65f,.65f));
+            countdownText.gameObject.SetActive(false);
             HoldButton(hudPanel.transform, "BRAKE", new Vector2(.12f,.18f), "Brake", new Vector2(.17f,.16f));
             HoldButton(hudPanel.transform, "GAS", new Vector2(.87f,.18f), "Throttle", new Vector2(.17f,.16f));
             HoldButton(hudPanel.transform, "NITRO", new Vector2(.87f,.38f), "Nitro", new Vector2(.17f,.12f));
@@ -172,6 +185,7 @@ namespace SpeedLegends
         {
             if (raceController == null) raceController = FindObjectOfType<RaceEventController>();
             if (raceController != null) raceController.ResetRace();
+            if (countdownText != null) countdownText.gameObject.SetActive(false);
             Time.timeScale = 0f;
             resultsShown = false;
             mainPanel.SetActive(true); garagePanel.SetActive(false); hudPanel.SetActive(false);
@@ -227,13 +241,30 @@ namespace SpeedLegends
             currentVehicleInput=mobileInput==null?null:mobileInput.GetComponent<VehicleInput>();
             if(currentVehicleInput!=null)currentVehicleInput.CalibrateTilt();
         }
-        private void OnDestroy() { Time.timeScale = 1f; }
+        private void OnDestroy()
+        {
+            if (raceController != null) raceController.CountdownTick -= HandleCountdownTick;
+            Time.timeScale = 1f;
+        }
+
+        private void HandleCountdownTick(int value)
+        {
+            if (countdownText == null) return;
+            countdownText.gameObject.SetActive(true);
+            countdownText.text = value == 0 ? "GO!" : value.ToString();
+            if (value == 0) goMessageUntil = Time.unscaledTime + 0.9f;
+        }
 
         private void StartRace()
         {
             StartDrive();
             raceController=FindObjectOfType<RaceEventController>();
-            if(raceController!=null)raceController.BeginRace();
+            if(raceController!=null)
+            {
+                resultsShown = false;
+                if (countdownText != null) countdownText.gameObject.SetActive(false);
+                raceController.BeginRace();
+            }
         }
     }
 }
