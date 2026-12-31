@@ -34,3 +34,10 @@ This is a source-level audit checklist. It is not a Unity compile report or a de
 - No Unity compilation, Play Mode run, Android profiling, APK build, or physical-device test has been completed by this source audit.
 
 Do not mark the game release-ready until the verification steps above pass.
+
+
+## Latest source-level race reliability pass
+- AI opponents now reset their waypoint index and route-end state when a new countdown begins, and their residual Rigidbody velocity is cleared so a replay starts cleanly.
+- AI waypoint traversal now skips missing waypoint references rather than dereferencing a null Transform.
+- WheelCollider throttle logic now separates forward-speed and reverse-speed cases so the reverse recovery branch is reachable.
+- These are source-level corrections only. Unity compilation, Play Mode replay testing, collision testing, and Android device validation remain pending.
