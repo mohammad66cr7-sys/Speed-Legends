@@ -79,6 +79,7 @@ public static class SpeedLegendsSceneBuilder
         SetObjectReference(cameraRig, "controlledCamera", cam);
 
         var manager = new GameObject("Game Manager");
+        manager.AddComponent<MobilePerformanceProfile>();
         var bootstrap = manager.AddComponent<SpeedLegendsBootstrap>();
         SetObjectReference(bootstrap, "playerVehiclePrefab", AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
         SetObjectReference(bootstrap, "spawnPoint", spawn.transform);
@@ -144,6 +145,8 @@ public static class SpeedLegendsSceneBuilder
         var nitro = root.AddComponent<NitroController>();
         SetObjectReference(nitro, "vehicle", controller);
         SetObjectReference(nitro, "input", input);
+        root.AddComponent<NitroVisualEffects>();
+        root.AddComponent<VehicleAudioFeedback>();
         return root;
     }
 
