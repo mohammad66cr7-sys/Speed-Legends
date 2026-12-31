@@ -44,7 +44,7 @@ Run **Speed Legends → Android → Build APK**.
 The output path is:
 `Builds/Android/SpeedLegends.apk`
 
-The build command intentionally stops if the generated MountainDrive scene is missing or Android is not the active build target. Check the Unity Console and the Build Report. A successful editor build is not proof that the APK runs correctly on a phone.
+The build command stops if Android is not the active target, the generated MountainDrive scene or base car prefab is missing, the catalog does not contain exactly ten cars, or any catalog entry has a missing prefab. Check the Unity Console and the Build Report. A successful editor build is not proof that the APK runs correctly on a phone.
 
 ## 5. Signing
 
