@@ -20,6 +20,8 @@ public static class SpeedLegendsRaceSetup
             return;
         }
 
+        DestroyGeneratedRaceObjects();
+
         var raceObject = new GameObject("Race Event");
         var race = raceObject.AddComponent<RaceEventController>();
         var tracker = raceObject.AddComponent<RaceProgressTracker>();
@@ -78,6 +80,22 @@ public static class SpeedLegendsRaceSetup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("Race event installed with three AI rivals, three checkpoints and finish line. Review the placements in Unity.");
+    }
+
+
+    private static void DestroyGeneratedRaceObjects()
+    {
+        string[] names =
+        {
+            "Race Event", "Race AI Waypoints", "AI Rival 1", "AI Rival 2", "AI Rival 3",
+            "Race Checkpoint 1", "Race Checkpoint 2", "Race Checkpoint 3",
+            "Race Finish Line", "Race HUD Controller"
+        };
+        foreach (string name in names)
+        {
+            GameObject existing = GameObject.Find(name);
+            if (existing != null) Object.DestroyImmediate(existing);
+        }
     }
 
     private static void Set(Object target,string field,Object value)
