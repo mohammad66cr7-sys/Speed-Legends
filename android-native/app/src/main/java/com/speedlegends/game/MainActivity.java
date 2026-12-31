@@ -40,7 +40,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private long pausedAtMs=0;
     private long totalPausedMs=0;
     private final Runnable raceTicker=new Runnable(){ public void run(){ updateRace(); if(session.mode()==GameSession.Mode.COUNTDOWN||session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,100); }};
-    private final Runnable hudTicker=new Runnable(){ public void run(){ if(game!=null && speedInfo!=null) speedInfo.setText(((int)game.getSpeed())+" KM/H"); if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.COUNTDOWN || session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,150); }};
+    private final Runnable hudTicker=new Runnable(){ public void run(){ if(game!=null && speedInfo!=null) speedInfo.setText((game.getSpeed()<0?"R ":"")+((int)Math.abs(game.getSpeed()))+" KM/H"); if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.COUNTDOWN || session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,150); }};
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
