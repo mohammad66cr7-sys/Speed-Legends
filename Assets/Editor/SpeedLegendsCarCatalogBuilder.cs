@@ -45,9 +45,34 @@ public static class SpeedLegendsCarCatalogBuilder
             foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>())
             {
                 string n = renderer.gameObject.name;
-                if (n.Contains("Body") || n.Contains("Hood"))
+                if (n.Contains("Body") || n.Contains("Hood") || n.Contains("Lower Sculpted"))
                     renderer.sharedMaterial = paint;
+                if (n.Contains("Alloy Hub"))
+                {
+                    Material alloy = new Material(Shader.Find("Standard"));
+                    alloy.name = Names[i] + " Alloy";
+                    alloy.color = Color.Lerp(new Color(.28f,.30f,.34f), Colors[i], .28f);
+                    alloy.SetFloat("_Metallic", .88f);
+                    alloy.SetFloat("_Glossiness", .72f);
+                    renderer.sharedMaterial = alloy;
+                }
             }
+
+            // Give the garage entries different silhouettes, not only different paint.
+            Transform cabin = root.transform.Find("Upper Cabin");
+            if (cabin != null)
+            {
+                float cabinHeight = 0.92f + (i % 4) * .055f;
+                float cabinLength = 1.72f + ((i + 1) % 3) * .10f;
+                cabin.localScale = new Vector3(1.48f, .55f * cabinHeight, cabinLength);
+                cabin.localPosition = new Vector3(0f, 1.18f + (cabinHeight - 1f) * .18f, -.15f);
+            }
+            Transform spoiler = root.transform.Find("Rear Spoiler Wing");
+            if (spoiler != null)
+                spoiler.localScale = new Vector3(1.25f + (i % 3) * .15f, .10f, .24f + (i % 2) * .08f);
+            Transform splitter = root.transform.Find("Front Splitter");
+            if (splitter != null)
+                splitter.localScale = new Vector3(1.65f + (i % 3) * .08f, .09f, .32f + (i % 2) * .05f);
 
             var controller = root.GetComponent<ArcadeVehicleController>();
             if (controller != null)
