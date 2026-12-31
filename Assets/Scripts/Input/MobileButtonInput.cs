@@ -19,5 +19,29 @@ namespace SpeedLegends
         public void IncreaseSensitivity() { if (vehicleInput != null) vehicleInput.SetSensitivity(vehicleInput.Sensitivity + 0.25f); }
         public void DecreaseSensitivity() { if (vehicleInput != null) vehicleInput.SetSensitivity(vehicleInput.Sensitivity - 0.25f); }
         public void CalibrateTilt() { if (vehicleInput != null) vehicleInput.CalibrateTilt(); }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) ReleaseAllControls();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) ReleaseAllControls();
+        }
+
+        private void OnDisable()
+        {
+            ReleaseAllControls();
+        }
+
+        private void ReleaseAllControls()
+        {
+            if (vehicleInput == null) return;
+            vehicleInput.SetThrottle(0f);
+            vehicleInput.SetBrake(0f);
+            vehicleInput.SetNitro(false);
+            vehicleInput.ClearTouchSteering();
+        }
     }
 }
