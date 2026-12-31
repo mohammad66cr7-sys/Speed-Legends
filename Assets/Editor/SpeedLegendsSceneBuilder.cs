@@ -138,6 +138,8 @@ public static class SpeedLegendsSceneBuilder
         CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Rear Bumper", new Vector3(0f, 0.52f, -2.02f), new Vector3(1.7f, 0.18f, 0.18f), rim);
 
         var input = root.AddComponent<VehicleInput>();
+        var mobile = root.AddComponent<MobileButtonInput>();
+        SetObjectReference(mobile, "vehicleInput", input);
         var controller = root.AddComponent<ArcadeVehicleController>();
         var nitro = root.AddComponent<NitroController>();
         SetObjectReference(nitro, "vehicle", controller);
