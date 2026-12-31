@@ -147,10 +147,6 @@ public class MainActivity extends Activity implements SensorEventListener {
         speedInfo=label("0 KM/H",16); speedInfo.setBackgroundColor(0x99000000);
         FrameLayout.LayoutParams si=new FrameLayout.LayoutParams(150,42,Gravity.TOP|Gravity.LEFT); si.topMargin=52; si.leftMargin=8; root.addView(speedInfo,si);
         FrameLayout.LayoutParams ri=new FrameLayout.LayoutParams(260,48,Gravity.TOP|Gravity.CENTER_HORIZONTAL); ri.topMargin=4; root.addView(raceInfo,ri);
-        TextView brand=label("SPEED LEGENDS",17);
-        brand.setBackgroundColor(0x99000000);
-        FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,48,Gravity.TOP);
-        root.addView(brand,bp);
         LinearLayout left=new LinearLayout(this);
         left.addView(holdButton("◀",RacingView.LEFT));
         left.addView(holdButton("▶",RacingView.RIGHT));
@@ -167,7 +163,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         cp.topMargin=50;root.addView(camera,cp);
         Button menu=button("PAUSE / MENU",()->{game.setPaused(true);showPauseMenu();});
         FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-2,48,Gravity.TOP|Gravity.CENTER_HORIZONTAL);
-        mp.topMargin=50;root.addView(menu,mp);
+        mp.topMargin=52;root.addView(menu,mp);
     }
     private Button holdButton(String text,int control) {
         Button b=new Button(this);
