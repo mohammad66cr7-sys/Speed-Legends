@@ -37,7 +37,7 @@ public class RacingView extends GLSurfaceView {
         volatile float distance=0;
         final DrivingPhysics physics = new DrivingPhysics();
         CarCatalog.Car selectedCar = CarCatalog.CARS[0];
-        boolean paused=true;
+        volatile boolean paused=true;
         volatile int cameraMode=0;
         long last=0;
         final float[] cubeVertices = {
