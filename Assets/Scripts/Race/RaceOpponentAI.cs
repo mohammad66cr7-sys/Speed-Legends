@@ -7,6 +7,7 @@ namespace SpeedLegends
     {
         [SerializeField] private Transform[] waypoints;
         [SerializeField] private float targetSpeedKph = 115f;
+        [SerializeField] private RaceEventController race;
         [SerializeField] private float acceleration = 6200f;
         [SerializeField] private float steeringRate = 75f;
         [SerializeField] private float waypointReachDistance = 9f;
@@ -22,9 +23,11 @@ namespace SpeedLegends
         }
 
         public void SetWaypoints(Transform[] points) { waypoints = points; index = 0; }
+        public void SetRaceController(RaceEventController controller) => race = controller;
 
         private void FixedUpdate()
         {
+            if (race == null || race.State != RaceEventController.RaceState.Racing) return;
             if (waypoints == null || waypoints.Length == 0) return;
             Transform point = waypoints[index];
             Vector3 flatTarget = point.position - transform.position;
