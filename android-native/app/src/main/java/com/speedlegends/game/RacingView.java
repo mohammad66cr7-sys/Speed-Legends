@@ -18,7 +18,7 @@ public class RacingView extends GLSurfaceView {
         setRenderer(renderer);
         setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
     }
-    public void setControl(int key, float value) { renderer.controls[key] = value; }
+    public void setControl(int key, float value) { renderer.setControl(key, value); }
     public void setTiltInput(float value) { renderer.tiltInput = Math.max(-1f, Math.min(1f, value)); }
     public void setPaused(boolean paused) { renderer.paused = paused; }
     public void selectCar(int index) { queueEvent(() -> renderer.selectCar(index)); }
@@ -26,10 +26,18 @@ public class RacingView extends GLSurfaceView {
     public void setRaceIndex(int index) { renderer.raceIndex = Math.max(0, Math.min(2, index)); }
     public float getDistance() { return renderer.distance; }
     public float getSpeed() { return renderer.speed; }
-    public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.distance=0; renderer.speed=0; renderer.steer=0; renderer.yaw=0; renderer.tiltInput=0; renderer.last=0; for(int i=0;i<renderer.controls.length;i++) renderer.controls[i]=0f; }); }
+    public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.distance=0; renderer.speed=0; renderer.steer=0; renderer.yaw=0; renderer.tiltInput=0; renderer.last=0; renderer.clearControls(); }); }
 
     private static class RaceRenderer implements Renderer {
-        final float[] controls = new float[5];
+        private final float[] controls = new float[5];
+        private final Object controlsLock = new Object();
+        void setControl(int key, float value) {
+            if (key < 0 || key >= controls.length) return;
+            synchronized (controlsLock) { controls[key] = Math.max(0f, Math.min(1f, value)); }
+        }
+        void clearControls() {
+            synchronized (controlsLock) { for (int i=0; i<controls.length; i++) controls[i]=0f; }
+        }
         volatile float tiltInput = 0f;
         final float[] projection = new float[16], view = new float[16], model = new float[16], vp = new float[16], mvp = new float[16];
         int program, pos, color, matrix;
@@ -73,10 +81,15 @@ public class RacingView extends GLSurfaceView {
         }
         @Override public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl){
             long now=System.nanoTime(); float dt=last==0?0.016f:Math.min(0.04f,(now-last)/1e9f); last=now;
+            float left, right, gas, brake, nitro;
+            synchronized (controlsLock) {
+                left=controls[LEFT]; right=controls[RIGHT]; gas=controls[GAS];
+                brake=controls[BRAKE]; nitro=controls[NITRO];
+            }
             if(!paused){
-                float touchSteer=(controls[RIGHT]-controls[LEFT]);
+                float touchSteer=(right-left);
                 float target=Math.abs(touchSteer)>0.05f?touchSteer:tiltInput;
-                physics.update(dt,target,controls[GAS],controls[BRAKE],controls[NITRO]>0,selectedCar);
+                physics.update(dt,target,gas,brake,nitro>0,selectedCar);
                 steer=physics.steering;
                 speed=physics.speedKmh;
                 yaw=physics.heading;
@@ -122,7 +135,7 @@ public class RacingView extends GLSurfaceView {
             float carB=(selectedCar.color&255)/255f;
             draw(cx,0.55f,carZ,1.05f,0.38f,2.0f,carR,carG,carB,1);
             draw(cx,0.95f,carZ+0.1f,0.62f,0.28f,0.9f,0.12f,0.20f,0.28f,1);
-            if(!paused && controls[NITRO]>0 && physics.isNitroActive(true)) {
+            if(!paused && nitro>0 && physics.isNitroActive(true)) {
                 draw(cx-0.42f,0.42f,carZ-1.65f,0.16f,0.13f,0.72f,1.0f,0.42f,0.05f,1);
                 draw(cx+0.42f,0.42f,carZ-1.65f,0.16f,0.13f,0.72f,1.0f,0.42f,0.05f,1);
             }
