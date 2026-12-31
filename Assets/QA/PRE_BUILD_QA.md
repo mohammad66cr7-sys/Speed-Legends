@@ -7,6 +7,8 @@ This is a source-level audit checklist. It is not a Unity compile report or a de
 - Player spawn height changed from 3.1 m to 1.9 m to place the WheelCollider contact region close to the road surface at the starting section.
 - AI rival spawn height changed to the same 1.9 m baseline.
 - The race scene installer now removes its previously generated race objects before rebuilding them, preventing duplicate race controllers, rivals, checkpoints, finish triggers, and HUD objects when the menu command is run more than once.
+- The UI installer now validates its scene/catalog/bootstrap/camera prerequisites and replaces its previous UI host when run again, avoiding stacked duplicate canvases.
+- Mobile throttle, brake, nitro and touch steering are released when the app is paused, loses focus, or the input component is disabled, reducing the chance of controls remaining stuck after an Android interruption.
 - Brake-light renderer wiring, four-wheel collider array wiring, anti-roll code, countdown HUD subscription, and checkpoint sequence were reviewed at source level.
 
 ## Unity Editor verification still required
