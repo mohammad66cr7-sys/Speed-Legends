@@ -27,7 +27,7 @@ namespace SpeedLegends
 
         private void Update()
         {
-            if (preview != null) preview.transform.Rotate(Vector3.up, 22f * Time.deltaTime, Space.World);
+            if (preview != null) preview.transform.Rotate(Vector3.up, 22f * Time.unscaledDeltaTime, Space.World);
             if (speedText != null && bootstrap != null)
                 speedText.text = bootstrap.CurrentSpeedKph.ToString("0") + " KM/H";
             if (currentVehicleInput != null)
@@ -180,9 +180,11 @@ namespace SpeedLegends
         }
         private void ShowGarage()
         {
-            mainPanel.SetActive(false);garagePanel.SetActive(true);hudPanel.SetActive(false);
+            mainPanel.SetActive(false);
+            garagePanel.SetActive(true);
+            hudPanel.SetActive(false);
             if (resultsPanel != null) resultsPanel.SetActive(false);
-            selectedIndex=0;RefreshGarage();
+            RefreshGarage();
         }
         private void RefreshGarage()
         {
@@ -195,6 +197,7 @@ namespace SpeedLegends
             Vector3 previewPosition=viewCamera==null?new Vector3(0f,1f,6f):viewCamera.transform.position+viewCamera.transform.forward*7f+Vector3.down*1.1f;
             Quaternion previewRotation=viewCamera==null?Quaternion.identity:viewCamera.transform.rotation;
             preview=Instantiate(def.prefab,previewPosition,previewRotation);
+            preview.name = def.displayName + " Garage Preview";
             preview.transform.localScale=Vector3.one;
             foreach(var component in preview.GetComponentsInChildren<ArcadeVehicleController>())Destroy(component);
             foreach(var component in preview.GetComponentsInChildren<NitroController>())Destroy(component);
