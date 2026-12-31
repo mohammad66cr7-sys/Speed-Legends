@@ -27,7 +27,7 @@ This is a source-level audit checklist. It is not a Unity compile report or a de
 
 - Vehicle meshes are procedural blockouts, not final high-detail car models.
 - Engine and nitro audio hooks have no bundled audio clips yet.
-- Race result UI is currently a simple finish-time HUD, not a full podium/results screen.
+- Race completion now opens a dedicated results panel showing the player's final time and a return-to-menu button. Opponent placements and a podium/results leaderboard are not implemented.
 - AI driving, road/collider alignment, WheelCollider tuning, and anti-roll behaviour have not been validated in Unity.
 - No Unity compilation, Play Mode run, Android profiling, APK build, or physical-device test has been completed by this source audit.
 
