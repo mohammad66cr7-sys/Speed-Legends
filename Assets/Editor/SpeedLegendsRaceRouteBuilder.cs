@@ -40,6 +40,9 @@ public static class SpeedLegendsRaceRouteBuilder
             {
                 var rival = (GameObject)PrefabUtility.InstantiatePrefab(prefab); rival.name = "Route " + (r + 1) + " Rival " + (i + 1); rival.transform.SetParent(root.transform, true);
                 rival.transform.position = points[0] + new Vector3((i - 1) * 2.3f, 0f, -5f - i * 3f);
+                var drivingController = rival.GetComponent<ArcadeVehicleController>(); if (drivingController != null) drivingController.enabled = false;
+                var vehicleInput = rival.GetComponent<VehicleInput>(); if (vehicleInput != null) vehicleInput.enabled = false;
+                var nitro = rival.GetComponent<NitroController>(); if (nitro != null) nitro.enabled = false;
                 var ai = rival.AddComponent<RaceOpponentAI>(); ai.SetWaypoints(waypoints); ai.SetRaceController(race);
                 var mobile = rival.GetComponent<MobileButtonInput>(); if (mobile != null) Object.DestroyImmediate(mobile); opponents[i] = ai;
             }
