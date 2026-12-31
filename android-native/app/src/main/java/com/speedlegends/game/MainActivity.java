@@ -2,6 +2,8 @@ package com.speedlegends.game;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.hardware.Sensor;
@@ -26,6 +28,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     private TextView title, carName;
     private int selectedCar=0;
     private final GameSession session=new GameSession();
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private TextView raceInfo;
+    private int nextCheckpoint=0;
+    private long raceStartMs=0;
+    private final Runnable raceTicker=new Runnable(){ public void run(){ updateRace(); if(session.mode()==GameSession.Mode.COUNTDOWN||session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,100); }};
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -103,15 +110,20 @@ public class MainActivity extends Activity implements SensorEventListener {
         if(carName!=null) carName.setText((selectedCar+1)+" / 10    "+CarCatalog.CARS[selectedCar].name);
     }
     private void startFreeDrive() {
-        session.startFreeDrive(); game.selectCar(selectedCar); game.setPaused(false);
+        handler.removeCallbacks(raceTicker); session.startFreeDrive(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(false);
+        if(raceInfo!=null) raceInfo.setText("FREE DRIVE");
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
     private void startRace(int index) {
-        session.startRace(index,System.currentTimeMillis());
-        game.selectCar(selectedCar); game.setPaused(false);
+        handler.removeCallbacks(raceTicker); session.startRace(index,System.currentTimeMillis());
+        nextCheckpoint=0; raceStartMs=System.currentTimeMillis(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(true);
+        if(raceInfo!=null) raceInfo.setText("3");
+        handler.post(raceTicker);
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
     private void addDrivingHud() {
+        raceInfo=label("READY",18); raceInfo.setBackgroundColor(0x99000000);
+        FrameLayout.LayoutParams ri=new FrameLayout.LayoutParams(260,48,Gravity.TOP|Gravity.CENTER_HORIZONTAL); ri.topMargin=4; root.addView(raceInfo,ri);
         TextView brand=label("SPEED LEGENDS",17);
         brand.setBackgroundColor(0x99000000);
         FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,48,Gravity.TOP);
@@ -143,8 +155,32 @@ public class MainActivity extends Activity implements SensorEventListener {
         });return b;
     }
     private void showPauseMenu() {
+        session.pause(); handler.removeCallbacks(raceTicker);
         showOverlay("PAUSED");
-        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false);});
+        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(true); if(raceInfo!=null)raceInfo.setText("RACE RESUMED");});
+        addMenuButton("MAIN MENU",()->showMainMenu());
+    }
+    private void updateRace() {
+        long now=System.currentTimeMillis();
+        if(session.mode()==GameSession.Mode.COUNTDOWN) {
+            int n=session.countdownNumber(now);
+            if(n>0) { raceInfo.setText(String.valueOf(n)); game.setPaused(true); }
+            else { raceInfo.setText("GO!"); game.setPaused(false); }
+            return;
+        }
+        if(session.mode()==GameSession.Mode.RACE) {
+            float distance=game.getDistance();
+            while(nextCheckpoint<10 && distance>=(nextCheckpoint+1)*100f) { session.passCheckpoint(nextCheckpoint%5); nextCheckpoint++; }
+            if(session.mode()==GameSession.Mode.RESULTS) {
+                game.setPaused(true); handler.removeCallbacks(raceTicker); showResults(now-raceStartMs); return;
+            }
+            raceInfo.setText("RACE "+(session.raceIndex()+1)+"   LAP "+Math.min(session.lap(),2)+"/2   CP "+(session.checkpoint()+1)+"/5");
+        }
+    }
+    private void showResults(long elapsed) {
+        showOverlay("RACE COMPLETE");
+        overlay.addView(label("TIME  "+(elapsed/1000)+" s",20));
+        addMenuButton("NEXT RACE",()->startRace(Math.min(2,session.raceIndex()+1)));
         addMenuButton("MAIN MENU",()->showMainMenu());
     }
     @Override public void onSensorChanged(SensorEvent event) {
@@ -155,6 +191,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override public void onAccuracyChanged(Sensor sensor,int accuracy) { }
     @Override protected void onPause() {
         if(sensorManager!=null)sensorManager.unregisterListener(this);
+        handler.removeCallbacks(raceTicker);
         super.onPause();if(game!=null)game.onPause();
     }
     @Override protected void onResume() {
