@@ -8,6 +8,15 @@ namespace SpeedLegends
         [SerializeField] private int totalCheckpoints = 3;
         public int NextCheckpoint { get; private set; }
         public bool Completed { get; private set; }
+        private RaceEventController.RaceState previousState = RaceEventController.RaceState.Ready;
+
+        private void Update()
+        {
+            if (race == null) return;
+            if (race.State == RaceEventController.RaceState.Countdown && previousState != RaceEventController.RaceState.Countdown)
+                ResetProgress();
+            previousState = race.State;
+        }
 
         public void ResetProgress() { NextCheckpoint = 0; Completed = false; }
 
