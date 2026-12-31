@@ -126,6 +126,9 @@ public class RacingView extends GLSurfaceView {
                 draw(roadX,-0.22f,z,7.0f,0.18f,4.2f,0.20f,0.21f,0.24f,1);
                 draw(roadX-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
                 draw(roadX+3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
+                if(i%2==0) draw(roadX,-0.015f,z,0.075f,0.025f,1.25f,0.92f,0.90f,0.72f,1);
+                draw(roadX-4.0f,-0.12f,z,0.42f,0.08f,4.2f,0.34f,0.30f,0.25f,1);
+                draw(roadX+4.0f,-0.12f,z,0.42f,0.08f,4.2f,0.34f,0.30f,0.25f,1);
                 if(i%3==0){
                     drawPyramid(roadX-10f,0.0f,z+3,6.5f,7.0f,6.0f,0.28f,0.36f,0.32f);
                     drawPyramid(roadX+10f,0.0f,z+4,7.0f,8.0f,6.5f,0.32f,0.40f,0.35f);
@@ -143,14 +146,22 @@ public class RacingView extends GLSurfaceView {
             float carR=((selectedCar.color>>16)&255)/255f;
             float carG=((selectedCar.color>>8)&255)/255f;
             float carB=(selectedCar.color&255)/255f;
-            draw(cx,0.55f,carZ,1.05f,0.38f,2.0f,carR,carG,carB,1);
-            draw(cx,0.95f,carZ+0.1f,0.62f,0.28f,0.9f,0.12f,0.20f,0.28f,1);
+            // Layered low-poly sports-car body: chassis, hood, cabin, bumpers and lights.
+            draw(cx,0.50f,carZ,1.12f,0.34f,2.08f,carR,carG,carB,1);
+            draw(cx,0.69f,carZ+1.15f,0.98f,0.20f,0.82f,carR*0.88f,carG*0.88f,carB*0.88f,1);
+            draw(cx,0.91f,carZ-0.02f,0.66f,0.28f,0.88f,0.08f,0.16f,0.23f,1);
+            draw(cx,0.34f,carZ+2.02f,1.08f,0.12f,0.16f,0.10f,0.11f,0.13f,1);
+            draw(cx,0.34f,carZ-2.02f,1.08f,0.12f,0.16f,0.10f,0.11f,0.13f,1);
+            draw(cx-0.78f,0.56f,carZ+1.35f,0.18f,0.08f,0.28f,0.95f,0.88f,0.55f,1);
+            draw(cx+0.78f,0.56f,carZ+1.35f,0.18f,0.08f,0.28f,0.95f,0.88f,0.55f,1);
+            draw(cx-0.78f,0.53f,carZ-1.65f,0.18f,0.09f,0.24f,0.92f,0.05f,0.03f,1);
+            draw(cx+0.78f,0.53f,carZ-1.65f,0.18f,0.09f,0.24f,0.92f,0.05f,0.03f,1);
             if(!paused && nitro>0 && physics.isNitroActive(true)) {
                 draw(cx-0.42f,0.42f,carZ-1.65f,0.16f,0.13f,0.72f,1.0f,0.42f,0.05f,1);
                 draw(cx+0.42f,0.42f,carZ-1.65f,0.16f,0.13f,0.72f,1.0f,0.42f,0.05f,1);
             }
             for(int side=-1;side<=1;side+=2) for(int front=-1;front<=1;front+=2)
-                draw(cx+side*0.86f,0.30f,carZ+front*1.25f,0.18f,0.34f,0.42f,0.04f,0.04f,0.05f,1);
+                draw(cx+side*0.94f,0.32f,carZ+front*1.25f,0.20f,0.34f,0.46f,0.025f,0.025f,0.03f,1);
         }
         void selectCar(int index) { if(index>=0 && index<CarCatalog.CARS.length) selectedCar=CarCatalog.CARS[index]; }
         void drawPyramid(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){

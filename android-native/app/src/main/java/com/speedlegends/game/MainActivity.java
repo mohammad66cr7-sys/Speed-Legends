@@ -24,6 +24,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private SensorManager sensorManager;
     private Sensor accelerometer;
     private float tiltFiltered=0f;
+    private boolean tiltEnabled=false;
+    private Button tiltButton;
     private RacingView game;
     private FrameLayout root;
     private LinearLayout overlay;
@@ -158,6 +160,14 @@ public class MainActivity extends Activity implements SensorEventListener {
         right.addView(holdButton("NITRO",RacingView.NITRO));
         FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,68,Gravity.BOTTOM|Gravity.RIGHT);
         rp.rightMargin=12;rp.bottomMargin=12;root.addView(right,rp);
+        tiltButton=button("STEERING: TOUCH",()->{
+            tiltEnabled=!tiltEnabled;
+            tiltFiltered=0f;
+            game.setTiltInput(0f);
+            tiltButton.setText(tiltEnabled?"STEERING: TILT":"STEERING: TOUCH");
+        });
+        FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-2,44,Gravity.TOP|Gravity.LEFT);
+        tp.topMargin=98;tp.leftMargin=8;root.addView(tiltButton,tp);
         Button camera=button("CAMERA",()->game.nextCamera());
         FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,48,Gravity.TOP|Gravity.RIGHT);
         cp.topMargin=50;root.addView(camera,cp);
@@ -221,8 +231,10 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     @Override public void onSensorChanged(SensorEvent event) {
         if(event.sensor.getType()!=Sensor.TYPE_ACCELEROMETER||game==null)return;
+        if(!tiltEnabled){game.setTiltInput(0f);return;}
         float raw=Math.max(-1f,Math.min(1f,-event.values[1]/4.2f));
-        tiltFiltered+=(raw-tiltFiltered)*0.18f;game.setTiltInput(tiltFiltered);
+        tiltFiltered+=(raw-tiltFiltered)*0.12f;
+        game.setTiltInput(tiltFiltered);
     }
     @Override public void onAccuracyChanged(Sensor sensor,int accuracy) { }
     @Override protected void onPause() {
