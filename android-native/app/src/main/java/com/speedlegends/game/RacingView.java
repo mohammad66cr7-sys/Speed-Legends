@@ -22,7 +22,7 @@ public class RacingView extends GLSurfaceView {
     public void setTiltInput(float value) { renderer.tiltInput = Math.max(-1f, Math.min(1f, value)); }
     public void setPaused(boolean paused) { renderer.paused = paused; }
     public void selectCar(int index) { queueEvent(() -> renderer.selectCar(index)); }
-    public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 2; }
+    public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 3; }
     public float getDistance() { return renderer.distance; }
     public float getSpeed() { return renderer.speed; }
     public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.speed=0; }); }
@@ -38,7 +38,7 @@ public class RacingView extends GLSurfaceView {
         final DrivingPhysics physics = new DrivingPhysics();
         CarCatalog.Car selectedCar = CarCatalog.CARS[0];
         boolean paused=true;
-        int cameraMode=0;
+        volatile int cameraMode=0;
         long last=0;
         final float[] cubeVertices = {
             -1,-1,-1, 1,-1,-1, 1,1,-1, -1,-1,-1, 1,1,-1, -1,1,-1,
@@ -83,10 +83,12 @@ public class RacingView extends GLSurfaceView {
             } else { speed*=0.94f; }
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
             GLES20.glUseProgram(program);
-            float camX= cameraMode==0 ? (float)Math.sin(yaw)*4f : (float)Math.sin(yaw)*1.5f;
-            float camY= cameraMode==0 ? 5.2f : 2.3f;
-            float camZ= cameraMode==0 ? carZ-9f : carZ-4.2f;
-            Matrix.setLookAtM(view,0,camX,camY,camZ,(float)Math.sin(yaw)*2f,0.4f,carZ+7f,0,1,0);
+            float camX=cameraMode==0?(float)Math.sin(yaw)*4f:(cameraMode==1?(float)Math.sin(yaw)*1.5f:physics.lateralPosition);
+            float camY=cameraMode==0?5.2f:(cameraMode==1?2.3f:1.15f);
+            float camZ=cameraMode==0?carZ-9f:(cameraMode==1?carZ-4.2f:carZ-0.8f);
+            float lookY=cameraMode==2?0.85f:0.4f;
+            float lookZ=cameraMode==2?carZ+18f:carZ+7f;
+            Matrix.setLookAtM(view,0,camX,camY,camZ,(float)Math.sin(yaw)*2f,lookY,lookZ,0,1,0);
             Matrix.multiplyMM(vp,0,projection,0,view,0);
             draw(0,-1.15f,carZ+8,90,0.15f,90,0.18f,0.43f,0.20f,1); // terrain
             for(int i=-2;i<22;i++){
@@ -115,6 +117,10 @@ public class RacingView extends GLSurfaceView {
             float carB=(selectedCar.color&255)/255f;
             draw(cx,0.55f,carZ,1.05f,0.38f,2.0f,carR,carG,carB,1);
             draw(cx,0.95f,carZ+0.1f,0.62f,0.28f,0.9f,0.12f,0.20f,0.28f,1);
+            if(!paused && controls[NITRO]>0 && physics.isNitroActive(true)) {
+                draw(cx-0.42f,0.42f,carZ-1.65f,0.16f,0.13f,0.72f,1.0f,0.42f,0.05f,1);
+                draw(cx+0.42f,0.42f,carZ-1.65f,0.16f,0.13f,0.72f,1.0f,0.42f,0.05f,1);
+            }
             for(int side=-1;side<=1;side+=2) for(int front=-1;front<=1;front+=2)
                 draw(cx+side*0.86f,0.30f,carZ+front*1.25f,0.18f,0.34f,0.42f,0.04f,0.04f,0.05f,1);
         }
