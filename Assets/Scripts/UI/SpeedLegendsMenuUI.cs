@@ -41,13 +41,13 @@ namespace SpeedLegends
             if (FindObjectOfType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
-            mainPanel = Panel("Main Menu", new Color(.025f,.035f,.06f,.96f));
+            mainPanel = Panel("Main Menu", new Color(.025f,.035f,.06f,.88f));
             titleText = Label(mainPanel.transform, "SPEED LEGENDS", 72, new Vector2(0, .72f), new Vector2(1, .95f));
             Button(mainPanel.transform, "FREE DRIVE", new Vector2(0, .48f), () => StartDrive());
             Button(mainPanel.transform, "GARAGE", new Vector2(0, .31f), () => ShowGarage());
             Button(mainPanel.transform, "QUIT", new Vector2(0, .14f), () => bootstrap.ExitGame());
 
-            garagePanel = Panel("Garage", new Color(.025f,.035f,.06f,.96f));
+            garagePanel = Panel("Garage", new Color(.025f,.035f,.06f,.58f));
             Label(garagePanel.transform, "SELECT YOUR CAR", 48, new Vector2(.1f,.82f), new Vector2(.9f,.94f));
             carNameText = Label(garagePanel.transform, "", 42, new Vector2(.1f,.62f), new Vector2(.9f,.76f));
             specsText = Label(garagePanel.transform, "", 26, new Vector2(.1f,.48f), new Vector2(.9f,.60f));
@@ -142,8 +142,18 @@ namespace SpeedLegends
             carNameText.text=def.displayName;
             specsText.text="TOP SPEED  "+def.maxSpeedKph.ToString("0")+" KM/H     ACCELERATION  "+def.accelerationForce.ToString("0")+"     HANDLING  "+def.handling.ToString("0.0");
             if(preview!=null) Destroy(preview);
-            preview=Instantiate(def.prefab, new Vector3(0,-1000,0), Quaternion.identity);
+            Camera viewCamera = Camera.main;
+            Vector3 previewPosition = viewCamera == null ? new Vector3(0f, 1f, 6f) :
+                viewCamera.transform.position + viewCamera.transform.forward * 7f + Vector3.down * 1.1f;
+            Quaternion previewRotation = viewCamera == null ? Quaternion.identity : viewCamera.transform.rotation;
+            preview=Instantiate(def.prefab, previewPosition, previewRotation);
             preview.transform.localScale=Vector3.one;
+            foreach (var component in preview.GetComponentsInChildren<ArcadeVehicleController>()) Destroy(component);
+            foreach (var component in preview.GetComponentsInChildren<NitroController>()) Destroy(component);
+            foreach (var component in preview.GetComponentsInChildren<VehicleInput>()) Destroy(component);
+            foreach (var component in preview.GetComponentsInChildren<MobileButtonInput>()) Destroy(component);
+            foreach (var component in preview.GetComponentsInChildren<Rigidbody>()) Destroy(component);
+            foreach (var component in preview.GetComponentsInChildren<Collider>()) Destroy(component);
         }
         private void NextCar(){if(catalog==null||catalog.Count==0)return;selectedIndex=(selectedIndex+1)%catalog.Count;RefreshGarage();}
         private void PreviousCar(){if(catalog==null||catalog.Count==0)return;selectedIndex=(selectedIndex-1+catalog.Count)%catalog.Count;RefreshGarage();}
