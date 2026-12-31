@@ -31,7 +31,7 @@ public static class SpeedLegendsProjectValidator
             }
         }
 
-        CheckAsset<GameObject>("MountainDrive scene", ScenePath, ref errors);
+        CheckAsset<SceneAsset>("MountainDrive scene", ScenePath, ref errors);
         CheckAsset<GameObject>("Base player car prefab", BaseCarPath, ref errors);
         var catalog = AssetDatabase.LoadAssetAtPath<VehicleCatalog>(CatalogPath);
         if (catalog == null)
