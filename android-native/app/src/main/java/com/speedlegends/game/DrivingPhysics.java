@@ -31,11 +31,12 @@ public final class DrivingPhysics {
         float max=145f*car.topSpeed+(boosting?34f:0f);
         float accel=throttle*(38f*car.acceleration)+(boosting?28f:0f);
         float drag=5.5f+Math.abs(speedKmh)*0.055f;
+        float signedDrag=speedKmh>0.1f?drag:(speedKmh< -0.1f?-drag:0f);
         if (brake > 0f) {
             if (speedKmh > 1f) speedKmh -= brake*92f*dt;
             else speedKmh -= brake*28f*dt;
         } else {
-            speedKmh += (accel-drag)*dt;
+            speedKmh += (accel-signedDrag)*dt;
         }
         speedKmh=clamp(speedKmh,-35f,max);
 
