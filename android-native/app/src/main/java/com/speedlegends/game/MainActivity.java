@@ -206,6 +206,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override protected void onPause() {
         if(sensorManager!=null)sensorManager.unregisterListener(this);
         handler.removeCallbacks(raceTicker); handler.removeCallbacks(hudTicker);
+        if(currentRace && raceStartMs>0 && pausedAtMs==0) pausedAtMs=System.currentTimeMillis();
         super.onPause();if(game!=null)game.onPause();
     }
     @Override protected void onDestroy() { if(tones!=null){tones.release();tones=null;} super.onDestroy(); }
@@ -213,6 +214,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onResume();if(game!=null)game.onResume();
         if(sensorManager!=null&&accelerometer!=null)
             sensorManager.registerListener(this,accelerometer,SensorManager.SENSOR_DELAY_GAME);
+        if(session.mode()==GameSession.Mode.RACE && pausedAtMs>0){totalPausedMs+=System.currentTimeMillis()-pausedAtMs;pausedAtMs=0;}
         if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.RACE || session.mode()==GameSession.Mode.COUNTDOWN) handler.post(hudTicker);
         if(session.mode()==GameSession.Mode.RACE || session.mode()==GameSession.Mode.COUNTDOWN) handler.post(raceTicker);
     }
