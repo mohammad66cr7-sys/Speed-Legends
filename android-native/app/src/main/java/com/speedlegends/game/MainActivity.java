@@ -170,7 +170,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void showPauseMenu() {
         session.pause(); game.clearControls(); if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
         showOverlay("PAUSED");
-        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); if(currentRace && pausedAtMs>0){totalPausedMs+=System.currentTimeMillis()-pausedAtMs;pausedAtMs=0;} if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
+        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null; if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); game.setPaused(session.mode()==GameSession.Mode.COUNTDOWN); if(currentRace && pausedAtMs>0){totalPausedMs+=System.currentTimeMillis()-pausedAtMs;pausedAtMs=0;} if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
         addMenuButton("MAIN MENU",()->showMainMenu());
     }
     private void updateRace() {
