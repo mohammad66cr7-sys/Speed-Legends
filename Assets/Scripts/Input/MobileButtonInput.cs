@@ -12,7 +12,12 @@ namespace SpeedLegends
         public void BrakeUp() { if (vehicleInput != null) vehicleInput.SetBrake(0f); }
         public void NitroDown() { if (vehicleInput != null) vehicleInput.SetNitro(true); }
         public void NitroUp() { if (vehicleInput != null) vehicleInput.SetNitro(false); }
-        public void Steer(float value) { if (vehicleInput != null) vehicleInput.SetSteering(value); }
+        public void SteerLeftDown() { if (vehicleInput != null) vehicleInput.SetTouchSteering(-1f); }
+        public void SteerRightDown() { if (vehicleInput != null) vehicleInput.SetTouchSteering(1f); }
+        public void SteerUp() { if (vehicleInput != null) vehicleInput.ClearTouchSteering(); }
+        public void ToggleSteeringMode() { if (vehicleInput != null) vehicleInput.SetTiltEnabled(!vehicleInput.TiltEnabled); }
+        public void IncreaseSensitivity() { if (vehicleInput != null) vehicleInput.SetSensitivity(vehicleInput.Sensitivity + 0.25f); }
+        public void DecreaseSensitivity() { if (vehicleInput != null) vehicleInput.SetSensitivity(vehicleInput.Sensitivity - 0.25f); }
         public void CalibrateTilt() { if (vehicleInput != null) vehicleInput.CalibrateTilt(); }
     }
 }
