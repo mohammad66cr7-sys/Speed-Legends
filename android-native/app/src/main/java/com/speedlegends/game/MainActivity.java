@@ -31,6 +31,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final Handler handler=new Handler(Looper.getMainLooper());
     private TextView raceInfo;
     private int nextCheckpoint=0;
+    private boolean currentRace=false;
     private long raceStartMs=0;
     private final Runnable raceTicker=new Runnable(){ public void run(){ updateRace(); if(session.mode()==GameSession.Mode.COUNTDOWN||session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,100); }};
 
@@ -110,12 +111,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         if(carName!=null) carName.setText((selectedCar+1)+" / 10    "+CarCatalog.CARS[selectedCar].name);
     }
     private void startFreeDrive() {
-        handler.removeCallbacks(raceTicker); session.startFreeDrive(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(false);
+        handler.removeCallbacks(raceTicker); currentRace=false; session.startFreeDrive(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(false);
         if(raceInfo!=null) raceInfo.setText("FREE DRIVE");
         if(overlay!=null){root.removeView(overlay);overlay=null;}
     }
     private void startRace(int index) {
-        handler.removeCallbacks(raceTicker); session.startRace(index,System.currentTimeMillis());
+        handler.removeCallbacks(raceTicker); currentRace=true; session.startRace(index,System.currentTimeMillis());
         nextCheckpoint=0; raceStartMs=System.currentTimeMillis(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(true);
         if(raceInfo!=null) raceInfo.setText("3");
         handler.post(raceTicker);
@@ -157,7 +158,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void showPauseMenu() {
         session.pause(); handler.removeCallbacks(raceTicker);
         showOverlay("PAUSED");
-        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(true); if(raceInfo!=null)raceInfo.setText("RACE RESUMED");});
+        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
         addMenuButton("MAIN MENU",()->showMainMenu());
     }
     private void updateRace() {
