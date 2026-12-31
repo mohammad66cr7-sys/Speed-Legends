@@ -37,6 +37,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private int nextCheckpoint=0;
     private boolean currentRace=false;
     private long raceStartMs=0;
+    private long pausedAtMs=0;
+    private long totalPausedMs=0;
     private final Runnable raceTicker=new Runnable(){ public void run(){ updateRace(); if(session.mode()==GameSession.Mode.COUNTDOWN||session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,100); }};
     private final Runnable hudTicker=new Runnable(){ public void run(){ if(game!=null && speedInfo!=null) speedInfo.setText(((int)game.getSpeed())+" KM/H"); if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.COUNTDOWN || session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,150); }};
 
@@ -124,7 +126,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     private void startRace(int index) {
         handler.removeCallbacks(raceTicker); currentRace=true; session.startRace(index,System.currentTimeMillis());
-        nextCheckpoint=0; raceStartMs=System.currentTimeMillis(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(true);
+        nextCheckpoint=0; raceStartMs=0; pausedAtMs=0; totalPausedMs=0; game.resetRun(); game.selectCar(selectedCar); game.setPaused(true);
         if(raceInfo!=null) raceInfo.setText("3");
         lastCountdown=-1; handler.post(hudTicker);
         handler.post(raceTicker);
@@ -166,9 +168,9 @@ public class MainActivity extends Activity implements SensorEventListener {
         });return b;
     }
     private void showPauseMenu() {
-        session.pause(); handler.removeCallbacks(raceTicker);
+        session.pause(); if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
         showOverlay("PAUSED");
-        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
+        addMenuButton("RESUME",()->{if(overlay!=null)root.removeView(overlay);overlay=null;game.setPaused(false); if(session.mode()==GameSession.Mode.PAUSED) session.resume(currentRace); if(currentRace && pausedAtMs>0){totalPausedMs+=System.currentTimeMillis()-pausedAtMs;pausedAtMs=0;} if(raceInfo!=null)raceInfo.setText(currentRace?"RACE RESUMED":"FREE DRIVE"); if(currentRace)handler.post(raceTicker);});
         addMenuButton("MAIN MENU",()->showMainMenu());
     }
     private void updateRace() {
@@ -176,14 +178,14 @@ public class MainActivity extends Activity implements SensorEventListener {
         if(session.mode()==GameSession.Mode.COUNTDOWN) {
             int n=session.countdownNumber(now);
             if(n>0) { raceInfo.setText(String.valueOf(n)); game.setPaused(true); if(lastCountdown!=n){ tone(ToneGenerator.TONE_PROP_BEEP,110); lastCountdown=n; } }
-            else { raceInfo.setText("GO!"); game.setPaused(false); if(lastCountdown!=0){tone(ToneGenerator.TONE_PROP_ACK,220);lastCountdown=0;} }
+            else { raceInfo.setText("GO!"); game.setPaused(false); if(lastCountdown!=0){raceStartMs=now; tone(ToneGenerator.TONE_PROP_ACK,220);lastCountdown=0;} }
             return;
         }
         if(session.mode()==GameSession.Mode.RACE) {
             float distance=game.getDistance();
             while(nextCheckpoint<10 && distance>=(nextCheckpoint+1)*100f) { session.passCheckpoint(nextCheckpoint%5); nextCheckpoint++; }
             if(session.mode()==GameSession.Mode.RESULTS) {
-                game.setPaused(true); handler.removeCallbacks(raceTicker); showResults(now-raceStartMs); return;
+                game.setPaused(true); handler.removeCallbacks(raceTicker); showResults(Math.max(0,now-raceStartMs-totalPausedMs)); return;
             }
             raceInfo.setText("RACE "+(session.raceIndex()+1)+"   LAP "+Math.min(session.lap(),2)+"/2   CP "+(session.checkpoint()+1)+"/5");
         }
