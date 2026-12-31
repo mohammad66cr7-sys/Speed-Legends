@@ -58,9 +58,9 @@ namespace SpeedLegends
 
             hudPanel = Panel("Driving HUD", new Color(0,0,0,0));
             speedText = Label(hudPanel.transform, "0 KM/H", 38, new Vector2(.36f,.86f), new Vector2(.64f,.98f));
-            Button(hudPanel.transform, "BRAKE", new Vector2(.12f,.18f), BrakeTap, new Vector2(.17f,.16f));
-            Button(hudPanel.transform, "GAS", new Vector2(.87f,.18f), GasTap, new Vector2(.17f,.16f));
-            Button(hudPanel.transform, "NITRO", new Vector2(.87f,.38f), NitroTap, new Vector2(.17f,.12f));
+            HoldButton(hudPanel.transform, "BRAKE", new Vector2(.12f,.18f), "Brake", new Vector2(.17f,.16f));
+            HoldButton(hudPanel.transform, "GAS", new Vector2(.87f,.18f), "Throttle", new Vector2(.17f,.16f));
+            HoldButton(hudPanel.transform, "NITRO", new Vector2(.87f,.38f), "Nitro", new Vector2(.17f,.12f));
             Button(hudPanel.transform, "CAMERA", new Vector2(.5f,.9f), () => { if(cameraRig!=null) cameraRig.NextCamera(); }, new Vector2(.16f,.1f));
             Button(hudPanel.transform, "MENU", new Vector2(.1f,.9f), ShowMain, new Vector2(.16f,.1f));
         }
@@ -98,6 +98,35 @@ namespace SpeedLegends
             var image=go.GetComponent<Image>(); image.color=new Color(.72f,.48f,.12f,.96f);
             var button=go.GetComponent<Button>(); button.targetGraphic=image; button.onClick.AddListener(action);
             Label(go.transform,caption,26,Vector2.zero,Vector2.one);
+        }
+
+        private void HoldButton(Transform parent, string caption, Vector2 center, string control, Vector2 size)
+        {
+            var go = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button), typeof(EventTrigger));
+            go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>(); rect.anchorMin=center; rect.anchorMax=center; rect.sizeDelta=size;
+            var image=go.GetComponent<Image>(); image.color=new Color(.72f,.48f,.12f,.96f);
+            var button=go.GetComponent<Button>(); button.targetGraphic=image;
+            Label(go.transform,caption,24,Vector2.zero,Vector2.one);
+            var trigger=go.GetComponent<EventTrigger>();
+            AddTrigger(trigger, EventTriggerType.PointerDown, () => SetControl(control,true));
+            AddTrigger(trigger, EventTriggerType.PointerUp, () => SetControl(control,false));
+            AddTrigger(trigger, EventTriggerType.PointerExit, () => SetControl(control,false));
+        }
+
+        private void AddTrigger(EventTrigger trigger, EventTriggerType type, UnityEngine.Events.UnityAction action)
+        {
+            var entry=new EventTrigger.Entry { eventID=type };
+            entry.callback.AddListener(_ => action());
+            trigger.triggers.Add(entry);
+        }
+
+        private void SetControl(string control, bool pressed)
+        {
+            if(mobileInput==null)return;
+            if(control=="Throttle"){if(pressed)mobileInput.ThrottleDown();else mobileInput.ThrottleUp();}
+            if(control=="Brake"){if(pressed)mobileInput.BrakeDown();else mobileInput.BrakeUp();}
+            if(control=="Nitro"){if(pressed)mobileInput.NitroDown();else mobileInput.NitroUp();}
         }
 
         private void ShowMain(){ mainPanel.SetActive(true); garagePanel.SetActive(false); hudPanel.SetActive(false); if(preview!=null) preview.SetActive(false); }
