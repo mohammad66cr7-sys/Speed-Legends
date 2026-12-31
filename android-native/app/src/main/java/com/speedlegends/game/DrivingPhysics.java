@@ -30,12 +30,16 @@ public final class DrivingPhysics {
 
         float max=145f*car.topSpeed+(boosting?34f:0f);
         float accel=throttle*(38f*car.acceleration)+(boosting?28f:0f);
-        float decel=brake*92f;
-        float drag=5.5f+speedKmh*0.055f;
-        speedKmh += (accel-decel-drag)*dt;
-        speedKmh=clamp(speedKmh,0f,max);
+        float drag=5.5f+Math.abs(speedKmh)*0.055f;
+        if (brake > 0f) {
+            if (speedKmh > 1f) speedKmh -= brake*92f*dt;
+            else speedKmh -= brake*28f*dt;
+        } else {
+            speedKmh += (accel-drag)*dt;
+        }
+        speedKmh=clamp(speedKmh,-35f,max);
 
-        float speedFactor=0.22f+speedKmh/145f;
+        float speedFactor=0.22f+Math.abs(speedKmh)/145f;
         lateralPosition += steering*speedFactor*dt*5.2f;
         lateralPosition=clamp(lateralPosition,-5.7f,5.7f);
         heading += steering*speedFactor*dt*0.72f;
