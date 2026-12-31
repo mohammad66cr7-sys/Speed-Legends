@@ -27,7 +27,7 @@ public class RacingView extends GLSurfaceView {
         final float[] projection = new float[16], view = new float[16], model = new float[16], vp = new float[16], mvp = new float[16];
         int program, pos, color, matrix;
         FloatBuffer cube;
-        float carZ=0, steer=0, speed=0, yaw=0;
+        float carZ=0, steer=0, speed=0, yaw=0;\n        final DrivingPhysics physics = new DrivingPhysics();\n        CarCatalog.Car selectedCar = CarCatalog.CARS[0];
         boolean paused=true;
         int cameraMode=0;
         long last=0;
@@ -64,11 +64,10 @@ public class RacingView extends GLSurfaceView {
             long now=System.nanoTime(); float dt=last==0?0.016f:Math.min(0.04f,(now-last)/1e9f); last=now;
             if(!paused){
                 float target=(controls[RIGHT]-controls[LEFT]);
-                steer += (target-steer)*Math.min(1,dt*7);
-                float throttle=controls[GAS], brake=controls[BRAKE];
-                speed += (throttle*34f-brake*55f-speed*0.65f)*dt;
-                speed=Math.max(0,Math.min(controls[NITRO]>0?190:145,speed));
-                yaw += steer*speed*0.0015f;
+                physics.update(dt,target,controls[GAS],controls[BRAKE],controls[NITRO]>0,selectedCar);
+                steer=physics.steering;
+                speed=physics.speedKmh;
+                yaw=physics.heading;
                 carZ += speed*dt*0.035f;
             } else { speed*=0.94f; }
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
@@ -79,15 +78,31 @@ public class RacingView extends GLSurfaceView {
             Matrix.setLookAtM(view,0,camX,camY,camZ,(float)Math.sin(yaw)*2f,0.4f,carZ+7f,0,1,0);
             Matrix.multiplyMM(vp,0,projection,0,view,0);
             draw(0,-1.15f,carZ+8,90,0.15f,90,0.18f,0.43f,0.20f,1); // terrain
-            for(int i=-2;i<18;i++){
+            for(int i=-2;i<22;i++){
                 float z=carZ+(i*8);
-                draw(0,-0.22f,z,7.0f,0.18f,4.2f,0.20f,0.21f,0.24f,1);
-                draw(-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
-                draw(3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
-                if(i%2==0){ draw(-10f,1.5f,z+3,5f,3f,5f,0.28f,0.38f,0.31f,1); draw(10f,2f,z+4,6f,4f,6f,0.34f,0.40f,0.34f,1); }
+                float bend=(float)Math.sin((z+carZ)*0.018f)*2.1f;
+                float roadX=bend;
+                draw(roadX,-0.22f,z,7.0f,0.18f,4.2f,0.20f,0.21f,0.24f,1);
+                draw(roadX-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
+                draw(roadX+3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
+                if(i%2==0){
+                    draw(roadX-10f,2.4f,z+3,5.5f,4.8f,5.5f,0.30f,0.39f,0.34f,1);
+                    draw(roadX+10f,2.8f,z+4,6.0f,5.5f,6.0f,0.34f,0.40f,0.36f,1);
+                    draw(roadX-15f,4.0f,z+5,7.0f,7.5f,7.0f,0.38f,0.43f,0.42f,1);
+                    draw(roadX+16f,4.5f,z+6,8.0f,8.0f,8.0f,0.36f,0.42f,0.40f,1);
+                }
+                if(i%3==0){
+                    draw(roadX-6.5f,0.7f,z+2,0.32f,1.0f,0.32f,0.28f,0.18f,0.10f,1);
+                    draw(roadX-6.5f,2.0f,z+2,1.25f,1.6f,1.25f,0.10f,0.34f,0.16f,1);
+                    draw(roadX+6.5f,0.7f,z+3,0.32f,1.0f,0.32f,0.28f,0.18f,0.10f,1);
+                    draw(roadX+6.5f,2.0f,z+3,1.25f,1.6f,1.25f,0.10f,0.34f,0.16f,1);
+                }
             }
-            float cx=(float)Math.sin(yaw)*1.1f;
-            draw(cx,0.55f,carZ,1.05f,0.38f,2.0f,0.78f,0.08f,0.06f,1);
+            float cx=physics.lateralPosition;
+            float carR=((selectedCar.color>>16)&255)/255f;
+            float carG=((selectedCar.color>>8)&255)/255f;
+            float carB=(selectedCar.color&255)/255f;
+            draw(cx,0.55f,carZ,1.05f,0.38f,2.0f,carR,carG,carB,1);
             draw(cx,0.95f,carZ+0.1f,0.62f,0.28f,0.9f,0.12f,0.20f,0.28f,1);
             for(int side=-1;side<=1;side+=2) for(int front=-1;front<=1;front+=2)
                 draw(cx+side*0.86f,0.30f,carZ+front*1.25f,0.18f,0.34f,0.42f,0.04f,0.04f,0.05f,1);
