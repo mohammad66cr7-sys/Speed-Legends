@@ -28,6 +28,9 @@ namespace SpeedLegends
             if (cameraRig != null) cameraRig.SetTarget(spawnedVehicle.transform);
         }
 
+        public MobileButtonInput CurrentMobileInput => spawnedVehicle == null ? null : spawnedVehicle.GetComponent<MobileButtonInput>();
+        public float CurrentSpeedKph => spawnedVehicle == null ? 0f : (spawnedVehicle.GetComponent<ArcadeVehicleController>()?.SpeedKph ?? 0f);
+
         public void RestartDrive() => StartFreeDrive();
         public void ExitGame() => Application.Quit();
     }
