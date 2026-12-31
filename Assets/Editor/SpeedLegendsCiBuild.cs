@@ -38,6 +38,7 @@ public static class SpeedLegendsCiBuild
             throw new System.Exception("SPEED LEGENDS CI: APK was not created. Check Unity build errors in the log.");
 
         Debug.Log("SPEED LEGENDS CI: APK created at " + Path.GetFullPath(apkPath));
+        EditorApplication.Exit(0);
     }
 }
 #endif
