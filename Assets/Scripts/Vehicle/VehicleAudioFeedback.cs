@@ -18,26 +18,53 @@ namespace SpeedLegends
         {
             vehicle = GetComponent<ArcadeVehicleController>();
             nitro = GetComponent<NitroController>();
-            engineSource = gameObject.AddComponent<AudioSource>();
-            engineSource.loop = true; engineSource.playOnAwake = false;
-            engineSource.spatialBlend = 1f; engineSource.volume = .45f;
-            engineSource.clip = engineLoop;
-            if (engineLoop != null) engineSource.Play();
 
-            nitroSource = gameObject.AddComponent<AudioSource>();
-            nitroSource.loop = true; nitroSource.playOnAwake = false;
-            nitroSource.spatialBlend = 1f; nitroSource.volume = .35f;
-            nitroSource.clip = nitroLoop;
+            // Do not allocate silent AudioSources when optional audio assets are absent.
+            if (engineLoop != null)
+            {
+                engineSource = CreateLoopSource(engineLoop, .45f);
+                engineSource.Play();
+            }
+
+            if (nitroLoop != null)
+                nitroSource = CreateLoopSource(nitroLoop, .35f);
+        }
+
+        private AudioSource CreateLoopSource(AudioClip clip, float volume)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 4f;
+            source.maxDistance = 45f;
+            source.volume = volume;
+            return source;
         }
 
         private void Update()
         {
-            float speed01 = Mathf.Clamp01(vehicle.SpeedKph / 240f);
-            if (engineSource != null && engineLoop != null)
+            if (vehicle == null) return;
+
+            if (engineSource != null)
+            {
+                float speed01 = Mathf.Clamp01(vehicle.SpeedKph / 240f);
                 engineSource.pitch = Mathf.Lerp(minimumPitch, maximumPitch, speed01);
-            bool boosting = nitro != null && nitro.IsBoosting && nitroLoop != null;
+            }
+
+            if (nitroSource == null) return;
+            bool boosting = nitro != null && nitro.IsBoosting;
             if (boosting && !nitroSource.isPlaying) nitroSource.Play();
             else if (!boosting && nitroSource.isPlaying) nitroSource.Stop();
+        }
+
+        private void OnDisable()
+        {
+            if (nitroSource != null && nitroSource.isPlaying)
+                nitroSource.Stop();
         }
     }
 }
