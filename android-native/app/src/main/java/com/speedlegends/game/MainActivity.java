@@ -1,7 +1,7 @@
 package com.speedlegends.game;
 
 import android.app.Activity;
-import android.os.Bundle;
+import android.os.Bundle;\nimport android.hardware.Sensor;\nimport android.hardware.SensorEvent;\nimport android.hardware.SensorEventListener;\nimport android.hardware.SensorManager;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -11,7 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements SensorEventListener {\n    private SensorManager sensorManager;\n    private Sensor accelerometer;\n    private float tiltFiltered=0f;
     private RacingView game;
     private TextView title;
     private TextView speed;
@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        FrameLayout root = new FrameLayout(this);
+        sensorManager=(SensorManager)getSystemService(SENSOR_SERVICE);\n        if(sensorManager!=null) accelerometer=sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);\n        FrameLayout root = new FrameLayout(this);
         game = new RacingView(this);
         root.addView(game);
         title = new TextView(this);
