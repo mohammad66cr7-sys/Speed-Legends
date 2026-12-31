@@ -61,3 +61,11 @@ Do not mark the game release-ready until the verification steps above pass.
 - Configured 3D audio distance, linear rolloff, and zero Doppler; nitro audio stops when the component is disabled.
 - Nitro exhaust particle limits and emission rate were reduced, and the glow light range/intensity were lowered to limit mobile rendering cost.
 - No engine or nitro audio files are bundled yet. Assign suitable audio clips in the car prefab/Inspector before expecting sound; these source changes have not been tested in Unity or profiled on Android.
+
+
+## Core gameplay reliability pass
+- NitroController now auto-resolves the vehicle controller and input component on the same car when Inspector references are empty, preventing an unconfigured prefab from silently losing nitro behaviour.
+- Nitro boost multiplier is reset when the component is disabled, preventing a disabled nitro component from leaving the vehicle in boosted tuning.
+- Nitro duration and recharge settings are clamped to safe minimum values at initialization.
+- Race countdown duration is clamped to at least one second so zero/negative Inspector values cannot skip the countdown unexpectedly.
+- These are source-level defensive fixes only. Unity compilation, Play Mode tests, and Android device verification are still required.
