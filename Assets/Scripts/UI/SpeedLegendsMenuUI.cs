@@ -11,10 +11,11 @@ namespace SpeedLegends
         [SerializeField] private VehicleCameraRig cameraRig;
         private Canvas canvas;
         private GameObject mainPanel, garagePanel, hudPanel;
-        private Text titleText, carNameText, specsText, speedText;
+        private Text titleText, carNameText, specsText, speedText, steeringModeText, sensitivityText;
         private GameObject preview;
         private int selectedIndex;
         private MobileButtonInput mobileInput;
+        private VehicleInput currentVehicleInput;
         private RaceEventController raceController;
 
         private void Start()
@@ -28,6 +29,11 @@ namespace SpeedLegends
             if (preview != null) preview.transform.Rotate(Vector3.up, 22f * Time.deltaTime, Space.World);
             if (speedText != null && bootstrap != null)
                 speedText.text = bootstrap.CurrentSpeedKph.ToString("0") + " KM/H";
+            if (currentVehicleInput != null)
+            {
+                if (steeringModeText != null) steeringModeText.text = currentVehicleInput.TiltEnabled ? "STEERING: TILT" : "STEERING: TOUCH";
+                if (sensitivityText != null) sensitivityText.text = "SENS " + currentVehicleInput.Sensitivity.ToString("0.00");
+            }
         }
 
         private void BuildInterface()
@@ -63,8 +69,16 @@ namespace SpeedLegends
             HoldButton(hudPanel.transform, "BRAKE", new Vector2(.12f,.18f), "Brake", new Vector2(.17f,.16f));
             HoldButton(hudPanel.transform, "GAS", new Vector2(.87f,.18f), "Throttle", new Vector2(.17f,.16f));
             HoldButton(hudPanel.transform, "NITRO", new Vector2(.87f,.38f), "Nitro", new Vector2(.17f,.12f));
+            HoldButton(hudPanel.transform, "◀", new Vector2(.32f,.18f), "Left", new Vector2(.13f,.16f));
+            HoldButton(hudPanel.transform, "▶", new Vector2(.48f,.18f), "Right", new Vector2(.13f,.16f));
             Button(hudPanel.transform, "CAMERA", new Vector2(.5f,.9f), () => { if(cameraRig!=null) cameraRig.NextCamera(); }, new Vector2(.16f,.1f));
             Button(hudPanel.transform, "MENU", new Vector2(.1f,.9f), ShowMain, new Vector2(.16f,.1f));
+            steeringModeText = Label(hudPanel.transform, "STEERING: TILT", 20, new Vector2(.68f,.78f), new Vector2(.9f,.86f));
+            sensitivityText = Label(hudPanel.transform, "SENS 1.50", 20, new Vector2(.68f,.70f), new Vector2(.9f,.78f));
+            Button(hudPanel.transform, "MODE", new Vector2(.77f,.62f), ToggleSteeringMode, new Vector2(170,65));
+            Button(hudPanel.transform, "SENS −", new Vector2(.68f,.52f), DecreaseSensitivity, new Vector2(150,60));
+            Button(hudPanel.transform, "SENS +", new Vector2(.86f,.52f), IncreaseSensitivity, new Vector2(150,60));
+            Button(hudPanel.transform, "CALIBRATE", new Vector2(.77f,.43f), CalibrateTilt, new Vector2(220,60));
         }
 
         private GameObject Panel(string name, Color color)
@@ -129,33 +143,39 @@ namespace SpeedLegends
             if(control=="Throttle"){if(pressed)mobileInput.ThrottleDown();else mobileInput.ThrottleUp();}
             if(control=="Brake"){if(pressed)mobileInput.BrakeDown();else mobileInput.BrakeUp();}
             if(control=="Nitro"){if(pressed)mobileInput.NitroDown();else mobileInput.NitroUp();}
+            if(control=="Left"){if(pressed)mobileInput.SteerLeftDown();else mobileInput.SteerUp();}
+            if(control=="Right"){if(pressed)mobileInput.SteerRightDown();else mobileInput.SteerUp();}
         }
 
-        private void ShowMain(){ mainPanel.SetActive(true); garagePanel.SetActive(false); hudPanel.SetActive(false); if(preview!=null) preview.SetActive(false); }
+        private void ToggleSteeringMode(){if(mobileInput!=null)mobileInput.ToggleSteeringMode();}
+        private void IncreaseSensitivity(){if(mobileInput!=null)mobileInput.IncreaseSensitivity();}
+        private void DecreaseSensitivity(){if(mobileInput!=null)mobileInput.DecreaseSensitivity();}
+        private void CalibrateTilt(){if(mobileInput!=null)mobileInput.CalibrateTilt();}
+
+        private void ShowMain(){mainPanel.SetActive(true);garagePanel.SetActive(false);hudPanel.SetActive(false);if(preview!=null)preview.SetActive(false);}
         private void ShowGarage()
         {
-            mainPanel.SetActive(false); garagePanel.SetActive(true); hudPanel.SetActive(false);
-            selectedIndex=0; RefreshGarage();
+            mainPanel.SetActive(false);garagePanel.SetActive(true);hudPanel.SetActive(false);
+            selectedIndex=0;RefreshGarage();
         }
         private void RefreshGarage()
         {
             var def=catalog==null?null:catalog.Get(selectedIndex);
-            if(def==null){carNameText.text="GARAGE NOT READY"; specsText.text="Generate the 10-car catalog in Unity.";return;}
+            if(def==null){carNameText.text="GARAGE NOT READY";specsText.text="Generate the 10-car catalog in Unity.";return;}
             carNameText.text=def.displayName;
             specsText.text="TOP SPEED  "+def.maxSpeedKph.ToString("0")+" KM/H     ACCELERATION  "+def.accelerationForce.ToString("0")+"     HANDLING  "+def.handling.ToString("0.0");
-            if(preview!=null) Destroy(preview);
-            Camera viewCamera = Camera.main;
-            Vector3 previewPosition = viewCamera == null ? new Vector3(0f, 1f, 6f) :
-                viewCamera.transform.position + viewCamera.transform.forward * 7f + Vector3.down * 1.1f;
-            Quaternion previewRotation = viewCamera == null ? Quaternion.identity : viewCamera.transform.rotation;
-            preview=Instantiate(def.prefab, previewPosition, previewRotation);
+            if(preview!=null)Destroy(preview);
+            Camera viewCamera=Camera.main;
+            Vector3 previewPosition=viewCamera==null?new Vector3(0f,1f,6f):viewCamera.transform.position+viewCamera.transform.forward*7f+Vector3.down*1.1f;
+            Quaternion previewRotation=viewCamera==null?Quaternion.identity:viewCamera.transform.rotation;
+            preview=Instantiate(def.prefab,previewPosition,previewRotation);
             preview.transform.localScale=Vector3.one;
-            foreach (var component in preview.GetComponentsInChildren<ArcadeVehicleController>()) Destroy(component);
-            foreach (var component in preview.GetComponentsInChildren<NitroController>()) Destroy(component);
-            foreach (var component in preview.GetComponentsInChildren<VehicleInput>()) Destroy(component);
-            foreach (var component in preview.GetComponentsInChildren<MobileButtonInput>()) Destroy(component);
-            foreach (var component in preview.GetComponentsInChildren<Rigidbody>()) Destroy(component);
-            foreach (var component in preview.GetComponentsInChildren<Collider>()) Destroy(component);
+            foreach(var component in preview.GetComponentsInChildren<ArcadeVehicleController>())Destroy(component);
+            foreach(var component in preview.GetComponentsInChildren<NitroController>())Destroy(component);
+            foreach(var component in preview.GetComponentsInChildren<VehicleInput>())Destroy(component);
+            foreach(var component in preview.GetComponentsInChildren<MobileButtonInput>())Destroy(component);
+            foreach(var component in preview.GetComponentsInChildren<Rigidbody>())Destroy(component);
+            foreach(var component in preview.GetComponentsInChildren<Collider>())Destroy(component);
         }
         private void NextCar(){if(catalog==null||catalog.Count==0)return;selectedIndex=(selectedIndex+1)%catalog.Count;RefreshGarage();}
         private void PreviousCar(){if(catalog==null||catalog.Count==0)return;selectedIndex=(selectedIndex-1+catalog.Count)%catalog.Count;RefreshGarage();}
@@ -172,9 +192,14 @@ namespace SpeedLegends
             bootstrap.StartFreeDrive();
             mainPanel.SetActive(false);garagePanel.SetActive(false);hudPanel.SetActive(true);
             mobileInput=bootstrap.CurrentMobileInput;
+            currentVehicleInput=mobileInput==null?null:mobileInput.GetComponent<VehicleInput>();
+            if(currentVehicleInput!=null)currentVehicleInput.CalibrateTilt();
         }
-        private void GasTap(){if(mobileInput!=null)mobileInput.ThrottleDown();}
-        private void BrakeTap(){if(mobileInput!=null)mobileInput.BrakeDown();}
-        private void NitroTap(){if(mobileInput!=null)mobileInput.NitroDown();}
+        private void StartRace()
+        {
+            StartDrive();
+            raceController=FindObjectOfType<RaceEventController>();
+            if(raceController!=null)raceController.BeginRace();
+        }
     }
 }
