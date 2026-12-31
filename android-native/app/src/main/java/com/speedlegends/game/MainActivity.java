@@ -67,8 +67,15 @@ public class MainActivity extends Activity implements SensorEventListener {
         return t;
     }
     private Button button(String text,Runnable action) {
-        Button b=new Button(this); b.setText(text); b.setTextSize(13);
-        b.setOnClickListener(v->action.run()); return b;
+        Button b=new Button(this);
+        b.setText(text);
+        b.setTextSize(14);
+        b.setTextColor(Color.WHITE);
+        b.setAllCaps(false);
+        b.setPadding(16,8,16,8);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff172536));
+        b.setOnClickListener(v->action.run());
+        return b;
     }
     private void showOverlay(String heading) {
         if(overlay!=null) root.removeView(overlay);
@@ -163,12 +170,24 @@ public class MainActivity extends Activity implements SensorEventListener {
         mp.topMargin=50;root.addView(menu,mp);
     }
     private Button holdButton(String text,int control) {
-        Button b=new Button(this);b.setText(text);b.setTextSize(11);
+        Button b=new Button(this);
+        b.setText(text);
+        b.setTextSize(13);
+        b.setTextColor(Color.WHITE);
+        b.setAllCaps(false);
+        b.setPadding(10,6,10,6);
+        b.setMinWidth(76);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff18334a));
         b.setOnTouchListener((v,e)->{
-            if(e.getAction()==MotionEvent.ACTION_DOWN)game.setControl(control,1f);
-            if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL)game.setControl(control,0f);
+            int action=e.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN || action==MotionEvent.ACTION_POINTER_DOWN)
+                game.setControl(control,1f);
+            else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_POINTER_UP ||
+                    action==MotionEvent.ACTION_CANCEL)
+                game.setControl(control,0f);
             return true;
-        });return b;
+        });
+        return b;
     }
     private void showPauseMenu() {
         session.pause(); game.clearControls(); game.setTiltInput(0f); tiltFiltered=0f; if(currentRace && raceStartMs>0) pausedAtMs=System.currentTimeMillis(); handler.removeCallbacks(raceTicker);
