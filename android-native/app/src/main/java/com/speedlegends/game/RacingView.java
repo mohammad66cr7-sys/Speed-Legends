@@ -1,0 +1,104 @@
+package com.speedlegends.game;
+
+import android.content.Context;
+import android.opengl.GLSurfaceView;
+import android.opengl.GLES20;
+import android.opengl.Matrix;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+
+public class RacingView extends GLSurfaceView {
+    public static final int LEFT=0, RIGHT=1, GAS=2, BRAKE=3, NITRO=4;
+    private final RaceRenderer renderer;
+    public RacingView(Context context) {
+        super(context);
+        setEGLContextClientVersion(2);
+        renderer = new RaceRenderer();
+        setRenderer(renderer);
+        setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+    }
+    public void setControl(int key, float value) { renderer.controls[key] = value; }
+    public void setPaused(boolean paused) { renderer.paused = paused; }
+    public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 2; }
+
+    private static class RaceRenderer implements Renderer {
+        final float[] controls = new float[5];
+        final float[] projection = new float[16], view = new float[16], model = new float[16], vp = new float[16], mvp = new float[16];
+        int program, pos, color, matrix;
+        FloatBuffer cube;
+        float carZ=0, steer=0, speed=0, yaw=0;
+        boolean paused=true;
+        int cameraMode=0;
+        long last=0;
+        final float[] cubeVertices = {
+            -1,-1,-1, 1,-1,-1, 1,1,-1, -1,-1,-1, 1,1,-1, -1,1,-1,
+            -1,-1,1, 1,1,1, 1,-1,1, -1,-1,1, -1,1,1, 1,1,1,
+            -1,-1,-1, -1,1,-1, -1,1,1, -1,-1,-1, -1,1,1, -1,-1,1,
+            1,-1,-1, 1,-1,1, 1,1,1, 1,-1,-1, 1,1,1, 1,1,-1,
+            -1,1,-1, 1,1,-1, 1,1,1, -1,1,-1, 1,1,1, -1,1,1,
+            -1,-1,-1, -1,-1,1, 1,-1,1, -1,-1,-1, 1,-1,1, 1,-1,-1
+        };
+
+        @Override public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 gl, javax.microedition.khronos.egl.EGLConfig cfg) {
+            GLES20.glClearColor(0.48f,0.70f,0.88f,1f);
+            GLES20.glEnable(GLES20.GL_DEPTH_TEST);
+            String vs="attribute vec4 aPos; uniform mat4 uMvp; void main(){ gl_Position=uMvp*aPos; }";
+            String fs="precision mediump float; uniform vec4 uColor; void main(){ gl_FragColor=uColor; }";
+            program=link(vs,fs);
+            pos=GLES20.glGetAttribLocation(program,"aPos");
+            color=GLES20.glGetUniformLocation(program,"uColor");
+            matrix=GLES20.glGetUniformLocation(program,"uMvp");
+            ByteBuffer bb=ByteBuffer.allocateDirect(cubeVertices.length*4).order(ByteOrder.nativeOrder());
+            cube=bb.asFloatBuffer(); cube.put(cubeVertices).position(0);
+        }
+        int link(String v,String f){
+            int a=GLES20.glCreateShader(GLES20.GL_VERTEX_SHADER); GLES20.glShaderSource(a,v); GLES20.glCompileShader(a);
+            int b=GLES20.glCreateShader(GLES20.GL_FRAGMENT_SHADER); GLES20.glShaderSource(b,f); GLES20.glCompileShader(b);
+            int p=GLES20.glCreateProgram(); GLES20.glAttachShader(p,a); GLES20.glAttachShader(p,b); GLES20.glLinkProgram(p); return p;
+        }
+        @Override public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 gl,int w,int h){
+            GLES20.glViewport(0,0,w,h); Matrix.perspectiveM(projection,0,62f,(float)w/Math.max(1,h),0.1f,180f);
+        }
+        @Override public void onDrawFrame(javax.microedition.khronos.opengles.GL10 gl){
+            long now=System.nanoTime(); float dt=last==0?0.016f:Math.min(0.04f,(now-last)/1e9f); last=now;
+            if(!paused){
+                float target=(controls[RIGHT]-controls[LEFT]);
+                steer += (target-steer)*Math.min(1,dt*7);
+                float throttle=controls[GAS], brake=controls[BRAKE];
+                speed += (throttle*34f-brake*55f-speed*0.65f)*dt;
+                speed=Math.max(0,Math.min(controls[NITRO]>0?190:145,speed));
+                yaw += steer*speed*0.0015f;
+                carZ += speed*dt*0.035f;
+            } else { speed*=0.94f; }
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
+            GLES20.glUseProgram(program);
+            float camX= cameraMode==0 ? (float)Math.sin(yaw)*4f : (float)Math.sin(yaw)*1.5f;
+            float camY= cameraMode==0 ? 5.2f : 2.3f;
+            float camZ= cameraMode==0 ? carZ-9f : carZ-4.2f;
+            Matrix.setLookAtM(view,0,camX,camY,camZ,(float)Math.sin(yaw)*2f,0.4f,carZ+7f,0,1,0);
+            Matrix.multiplyMM(vp,0,projection,0,view,0);
+            draw(0,-1.15f,carZ+8,90,0.15f,90,0.18f,0.43f,0.20f,1); // terrain
+            for(int i=-2;i<18;i++){
+                float z=carZ+(i*8);
+                draw(0,-0.22f,z,7.0f,0.18f,4.2f,0.20f,0.21f,0.24f,1);
+                draw(-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
+                draw(3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
+                if(i%2==0){ draw(-10f,1.5f,z+3,5f,3f,5f,0.28f,0.38f,0.31f,1); draw(10f,2f,z+4,6f,4f,6f,0.34f,0.40f,0.34f,1); }
+            }
+            float cx=(float)Math.sin(yaw)*1.1f;
+            draw(cx,0.55f,carZ,1.05f,0.38f,2.0f,0.78f,0.08f,0.06f,1);
+            draw(cx,0.95f,carZ+0.1f,0.62f,0.28f,0.9f,0.12f,0.20f,0.28f,1);
+            for(int side=-1;side<=1;side+=2) for(int front=-1;front<=1;front+=2)
+                draw(cx+side*0.86f,0.30f,carZ+front*1.25f,0.18f,0.34f,0.42f,0.04f,0.04f,0.05f,1);
+        }
+        void draw(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b,float a){
+            Matrix.setIdentityM(model,0); Matrix.translateM(model,0,x,y,z); Matrix.scaleM(model,0,sx,sy,sz);
+            Matrix.multiplyMM(mvp,0,vp,0,model,0);
+            GLES20.glUniformMatrix4fv(matrix,1,false,mvp,0); GLES20.glUniform4f(color,r,g,b,a);
+            cube.position(0); GLES20.glEnableVertexAttribArray(pos);
+            GLES20.glVertexAttribPointer(pos,3,GLES20.GL_FLOAT,false,0,cube);
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36); GLES20.glDisableVertexAttribArray(pos);
+        }
+    }
+}
