@@ -126,7 +126,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     private void startRace(int index) {
         handler.removeCallbacks(raceTicker); currentRace=true; session.startRace(index,System.currentTimeMillis());
-        nextCheckpoint=0; raceStartMs=0; pausedAtMs=0; totalPausedMs=0; game.resetRun(); game.selectCar(selectedCar); game.setPaused(true);
+        nextCheckpoint=0; raceStartMs=0; pausedAtMs=0; totalPausedMs=0; game.resetRun(); game.setRaceIndex(index); game.selectCar(selectedCar); game.setPaused(true);
         if(raceInfo!=null) raceInfo.setText("3");
         lastCountdown=-1; handler.post(hudTicker);
         handler.post(raceTicker);
