@@ -91,7 +91,7 @@ public static class SpeedLegendsSceneBuilder
         Object.DestroyImmediate(car);
 
         var spawn = new GameObject("Player Spawn");
-        spawn.transform.position = new Vector3(0f, 3.1f, -8f);
+        spawn.transform.position = new Vector3(0f, 1.9f, -8f);
         spawn.transform.rotation = Quaternion.identity;
 
         var cameraObject = new GameObject("Main Camera");
