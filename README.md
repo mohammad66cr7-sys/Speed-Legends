@@ -2,19 +2,39 @@
 
 A 3D Android mountain racing game built with Unity.
 
-## Project vision
+## Engine decision
+
+Unity 2022.3 LTS is the selected engine. It provides a mature Android build pipeline, a broad 3D rendering toolchain, Rigidbody physics, and established mobile input and camera packages. The project will remain on Unity unless a documented technical blocker requires a change.
+
+## Game scope
 
 - Landscape Android gameplay.
-- Realistic 3D mountain-road environment.
+- Mountain-road environment with connected driving routes.
 - 10 selectable sports cars with distinct handling and performance.
 - Free-drive mode and 3 structured races.
-- Vehicle physics, suspension, grip, and collision handling.
-- Multiple camera views.
+- Rigidbody-based vehicle movement, braking, reverse, steering, grip, and collisions.
+- Multiple camera perspectives.
 - Nitro boost with a rechargeable meter.
 - Tilt steering with calibration and sensitivity settings.
 - Touch controls for throttle, brake/reverse, nitro, and camera.
 - Main menu, car selection, race HUD, countdown, timer, and results.
 - Performance settings for a range of Android devices.
+
+## Current implementation
+
+The initial Unity project scaffold and first gameplay code milestone have been committed:
+
+- Unity project version metadata and package manifest.
+- Mobile tilt input and touch-button input bridge.
+- Rigidbody vehicle controller with acceleration, braking/reverse, steering, lateral grip, and downforce.
+- Nitro energy and boost controller.
+- Smooth multi-perspective camera rig.
+- Free-drive vehicle spawning bootstrap.
+- Race countdown, elapsed-time, finish, and reset controller.
+
+## Validation status
+
+These files have been committed to source control, but they have **not yet been compiled or run in the Unity Editor**. No scenes, production vehicle models, mountain environment assets, complete menus, audio, or Android APK are available yet. Features must not be considered tested until they are run in Unity and on a target Android device.
 
 ## Development principles
 
@@ -40,20 +60,16 @@ Assets/
     UI/
   Scenes/
   Scripts/
+    Camera/
     Core/
     Input/
-    Vehicle/
     Race/
-    UI/
+    Vehicle/
   Settings/
 Packages/
 ProjectSettings/
 ```
 
-## Current status
-
-Repository initialized. The Unity Editor project, game assets, scenes, gameplay systems, Android build configuration, and APK have not yet been added. This README is a project plan, not a claim that a playable game or APK already exists.
-
 ## Build target
 
-Android APK (landscape). Unity version and Android minimum OS will be selected and documented when the actual Unity project is created and validated.
+Android APK in landscape orientation. Android SDK/NDK, Unity Editor, build settings, and a physical Android test device are required for final export and validation.
