@@ -23,6 +23,7 @@ public class RacingView extends GLSurfaceView {
     public void setPaused(boolean paused) { renderer.paused = paused; }
     public void selectCar(int index) { queueEvent(() -> renderer.selectCar(index)); }
     public void nextCamera() { renderer.cameraMode = (renderer.cameraMode + 1) % 3; }
+    public void setRaceIndex(int index) { renderer.raceIndex = Math.max(0, Math.min(2, index)); }
     public float getDistance() { return renderer.distance; }
     public float getSpeed() { return renderer.speed; }
     public void resetRun() { queueEvent(() -> { renderer.physics.reset(); renderer.carZ=0; renderer.distance=0; renderer.speed=0; renderer.steer=0; renderer.yaw=0; renderer.tiltInput=0; renderer.last=0; for(int i=0;i<renderer.controls.length;i++) renderer.controls[i]=0f; }); }
@@ -39,6 +40,7 @@ public class RacingView extends GLSurfaceView {
         CarCatalog.Car selectedCar = CarCatalog.CARS[0];
         volatile boolean paused=true;
         volatile int cameraMode=0;
+        volatile int raceIndex=0;
         long last=0;
         final float[] cubeVertices = {
             -1,-1,-1, 1,-1,-1, 1,1,-1, -1,-1,-1, 1,1,-1, -1,1,-1,
@@ -81,6 +83,9 @@ public class RacingView extends GLSurfaceView {
                 carZ += speed*dt*0.035f;
                 distance=carZ;
             } else { speed*=0.94f; }
+            if(raceIndex==0) GLES20.glClearColor(0.48f,0.70f,0.88f,1f);
+            else if(raceIndex==1) GLES20.glClearColor(0.34f,0.48f,0.62f,1f);
+            else GLES20.glClearColor(0.22f,0.30f,0.40f,1f);
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
             GLES20.glUseProgram(program);
             float camX=cameraMode==0?(float)Math.sin(yaw)*4f:(cameraMode==1?(float)Math.sin(yaw)*1.5f:physics.lateralPosition);
@@ -93,7 +98,7 @@ public class RacingView extends GLSurfaceView {
             draw(0,-1.15f,carZ+8,90,0.15f,90,0.18f,0.43f,0.20f,1); // terrain
             for(int i=-1;i<15;i++){
                 float z=carZ+(i*8);
-                float bend=(float)Math.sin((z+carZ)*0.018f)*2.1f;
+                float bend=(float)Math.sin((z+carZ)*(raceIndex==0?0.018f:(raceIndex==1?0.026f:0.034f)))*(raceIndex==0?2.1f:(raceIndex==1?2.8f:3.4f));
                 float roadX=bend;
                 draw(roadX,-0.22f,z,7.0f,0.18f,4.2f,0.20f,0.21f,0.24f,1);
                 draw(roadX-3.45f,-0.08f,z,0.10f,0.04f,4.2f,0.92f,0.92f,0.84f,1);
