@@ -212,5 +212,6 @@ public class MainActivity extends Activity implements SensorEventListener {
         if(sensorManager!=null&&accelerometer!=null)
             sensorManager.registerListener(this,accelerometer,SensorManager.SENSOR_DELAY_GAME);
         if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.RACE || session.mode()==GameSession.Mode.COUNTDOWN) handler.post(hudTicker);
+        if(session.mode()==GameSession.Mode.RACE || session.mode()==GameSession.Mode.COUNTDOWN) handler.post(raceTicker);
     }
 }
