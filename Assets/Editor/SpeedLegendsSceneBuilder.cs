@@ -121,10 +121,26 @@ public static class SpeedLegendsSceneBuilder
         Material glass = MakeMaterial("Dark Window Glass", new Color(0.045f, 0.075f, 0.09f), 0.6f);
         Material rubber = MakeMaterial("Tire Rubber", new Color(0.025f, 0.027f, 0.03f), 0f);
         Material rim = MakeMaterial("Wheel Alloy", new Color(0.55f, 0.58f, 0.62f), 0.8f);
+        Material darkTrim = MakeMaterial("Carbon Fibre Trim", new Color(0.025f, 0.03f, 0.04f), 0.35f);
+        Material headlamp = MakeEmissiveMaterial("LED Headlights", new Color(0.72f, 0.9f, 1f));
+        Material tailLamp = MakeEmissiveMaterial("Red Tail Lights", new Color(1f, 0.025f, 0.012f));
 
-        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Body", new Vector3(0f, 0.72f, 0f), new Vector3(1.8f, 0.55f, 4f), paint);
-        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Cabin", new Vector3(0f, 1.18f, -0.15f), new Vector3(1.48f, 0.55f, 1.8f), glass);
-        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Front Hood", new Vector3(0f, 0.95f, 1.25f), new Vector3(1.65f, 0.16f, 1.1f), paint);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Lower Sculpted Body", new Vector3(0f, 0.72f, 0f), new Vector3(1.8f, 0.55f, 4f), paint);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Upper Cabin", new Vector3(0f, 1.18f, -0.15f), new Vector3(1.48f, 0.55f, 1.8f), glass);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Long Front Hood", new Vector3(0f, 0.95f, 1.25f), new Vector3(1.65f, 0.16f, 1.1f), paint);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Front Splitter", new Vector3(0f, 0.43f, 2.13f), new Vector3(1.82f, 0.09f, 0.38f), darkTrim);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Rear Diffuser", new Vector3(0f, 0.43f, -2.12f), new Vector3(1.65f, 0.12f, 0.32f), darkTrim);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Front Grille", new Vector3(0f, 0.63f, 2.105f), new Vector3(0.82f, 0.18f, 0.035f), darkTrim);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Rear Spoiler Wing", new Vector3(0f, 1.25f, -1.82f), new Vector3(1.55f, 0.10f, 0.32f), darkTrim);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Spoiler Support L", new Vector3(-0.48f, 1.12f, -1.82f), new Vector3(0.08f, 0.22f, 0.10f), rim);
+        CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Spoiler Support R", new Vector3(0.48f, 1.12f, -1.82f), new Vector3(0.08f, 0.22f, 0.10f), rim);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "LED Headlamp", new Vector3(side * 0.62f, 0.83f, 2.045f), new Vector3(0.42f, 0.13f, 0.045f), headlamp);
+            CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Tail Lamp", new Vector3(side * 0.62f, 0.82f, -2.045f), new Vector3(0.44f, 0.12f, 0.045f), tailLamp);
+            CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Side Skirt", new Vector3(side * 0.88f, 0.48f, 0f), new Vector3(0.12f, 0.18f, 2.75f), darkTrim);
+            CreatePrimitiveChild(root.transform, PrimitiveType.Cube, "Side Mirror", new Vector3(side * 0.82f, 1.22f, 0.62f), new Vector3(0.25f, 0.12f, 0.22f), darkTrim);
+        }
         for (int side = -1; side <= 1; side += 2)
         for (int axle = -1; axle <= 1; axle += 2)
         {
@@ -295,6 +311,14 @@ public static class SpeedLegendsSceneBuilder
         }
         result.Add(anchors[anchors.Length - 1]);
         return result;
+    }
+
+    private static Material MakeEmissiveMaterial(string name, Color color)
+    {
+        var material = MakeMaterial(name, color, 0.15f);
+        material.EnableKeyword("_EMISSION");
+        material.SetColor("_EmissionColor", color * 1.8f);
+        return material;
     }
 
     private static Material MakeMaterial(string name, Color color, float metallic)
