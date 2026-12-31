@@ -61,20 +61,32 @@ public static class SpeedLegendsCarCatalogBuilder
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             PrefabUtility.UnloadPrefabContents(root);
-            var definition = ScriptableObject.CreateInstance<VehicleDefinition>();
+            string definitionPath = "Assets/Vehicles/" + Names[i].Replace(" ", "") + ".asset";
+            var definition = AssetDatabase.LoadAssetAtPath<VehicleDefinition>(definitionPath);
+            if (definition == null)
+            {
+                definition = ScriptableObject.CreateInstance<VehicleDefinition>();
+                AssetDatabase.CreateAsset(definition, definitionPath);
+            }
             definition.displayName = Names[i];
             definition.prefab = prefab;
             definition.maxSpeedKph = 190f + i * 16f;
             definition.accelerationForce = 7800f + i * 720f;
             definition.handling = 4.3f + i * .32f;
             definition.paintColor = Colors[i];
-            AssetDatabase.CreateAsset(definition, "Assets/Vehicles/" + Names[i].Replace(" ", "") + ".asset");
+            EditorUtility.SetDirty(definition);
             definitions[i] = definition;
         }
 
-        var catalog = ScriptableObject.CreateInstance<VehicleCatalog>();
+        const string catalogPath = "Assets/Vehicles/VehicleCatalog.asset";
+        var catalog = AssetDatabase.LoadAssetAtPath<VehicleCatalog>(catalogPath);
+        if (catalog == null)
+        {
+            catalog = ScriptableObject.CreateInstance<VehicleCatalog>();
+            AssetDatabase.CreateAsset(catalog, catalogPath);
+        }
         catalog.vehicles = definitions;
-        AssetDatabase.CreateAsset(catalog, "Assets/Vehicles/VehicleCatalog.asset");
+        EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("Speed Legends: created 10 vehicle prefabs and a VehicleCatalog asset. These are procedural prototype models.");
