@@ -46,7 +46,7 @@ public static class SpeedLegendsSceneBuilder
         BuildRoadMarkings(world.transform, roadPoints, lineMat);
         BuildBarriers(world.transform, roadPoints, railMat);
 
-        for (int i = 0; i < 22; i++)
+        for (int i = 0; i < 16; i++)
         {
             float z = -10f + i * 12f;
             float side = (i % 2 == 0) ? -1f : 1f;
@@ -54,7 +54,7 @@ public static class SpeedLegendsSceneBuilder
                 new Vector3(38f + (i % 3) * 8f, 24f + (i % 4) * 7f, 45f), rockMat);
         }
 
-        for (int i = 0; i < 90; i++)
+        for (int i = 0; i < 72; i++)
         {
             float z = -8f + (i * 2.9f);
             float side = (i % 2 == 0) ? -1f : 1f;
@@ -72,7 +72,7 @@ public static class SpeedLegendsSceneBuilder
             CreateRoadSign(world.transform, position, side, signMat, signBackMat);
         }
 
-        for (int i = 0; i < 36; i++)
+        for (int i = 0; i < 28; i++)
         {
             float z = -2f + i * 6.7f;
             float side = (i % 2 == 0) ? -1f : 1f;
@@ -316,7 +316,10 @@ public static class SpeedLegendsSceneBuilder
         tree.transform.SetParent(parent);
         tree.transform.position = position;
         tree.transform.localScale = Vector3.one * scale;
-        CreatePrimitiveChild(tree.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.1f, 0f), new Vector3(0.22f, 1.1f, 0.22f), trunk);
+        GameObject trunkObject = CreatePrimitiveChild(tree.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 1.1f, 0f), new Vector3(0.22f, 1.1f, 0.22f), trunk);
+        // Decorative tree trunks do not need physics colliders; removing them reduces mobile collision work.
+        Collider trunkCollider = trunkObject.GetComponent<Collider>();
+        if (trunkCollider != null) Object.DestroyImmediate(trunkCollider);
         CreateCone(tree.transform, "Pine Crown", new Vector3(0f, 2.7f, 0f), new Vector3(1.35f, 2.5f, 1.35f), leaves);
     }
 
