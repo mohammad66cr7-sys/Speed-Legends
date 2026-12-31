@@ -51,6 +51,8 @@ namespace SpeedLegends
             {
                 if (forwardKph > 1.5f)
                     body.AddForce(-transform.forward * input.Brake * brakeForce, ForceMode.Force);
+                else if (forwardKph < -1.5f)
+                    body.AddForce(transform.forward * input.Brake * brakeForce, ForceMode.Force);
                 else if (forwardKph > -reverseSpeedKph)
                     body.AddForce(-transform.forward * input.Brake * reverseForce, ForceMode.Force);
             }
