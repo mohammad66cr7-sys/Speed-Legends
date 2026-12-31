@@ -55,3 +55,9 @@ Do not mark the game release-ready until the verification steps above pass.
 - Decorative pine-trunk colliders are removed because they do not need to participate in vehicle physics.
 - The default mobile profile now targets 45 FPS, reduces shadow distance from 65 m to 45 m, and lowers LOD bias from 1.1 to 0.85 as a conservative starting point for mid/low-range devices.
 - These are source-level performance adjustments, not measured performance results. Rebuild the generated scene in Unity before profiling; existing generated scenes do not automatically receive the generator changes.
+
+## Audio and nitro mobile-efficiency pass
+- Vehicle audio now creates AudioSources only when the corresponding optional AudioClip is assigned, avoiding silent source components on cars without audio assets.
+- Configured 3D audio distance, linear rolloff, and zero Doppler; nitro audio stops when the component is disabled.
+- Nitro exhaust particle limits and emission rate were reduced, and the glow light range/intensity were lowered to limit mobile rendering cost.
+- No engine or nitro audio files are bundled yet. Assign suitable audio clips in the car prefab/Inspector before expecting sound; these source changes have not been tested in Unity or profiled on Android.
