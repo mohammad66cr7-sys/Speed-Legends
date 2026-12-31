@@ -11,6 +11,7 @@ namespace SpeedLegends
 
         [Header("Vehicle tuning")]
         [SerializeField] private float motorForce = 9500f;
+        [SerializeField] private float reverseForce = 5000f;
         [SerializeField] private float brakeForce = 14000f;
         [SerializeField] private float maxSpeedKph = 220f;
         [SerializeField] private float reverseSpeedKph = 35f;
@@ -42,30 +43,27 @@ namespace SpeedLegends
 
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
             float forwardKph = localVelocity.z * 3.6f;
-            float throttle = input.Throttle;
-            float brake = input.Brake;
 
-            if (forwardKph < -1f) throttle = 0f;
-            if (forwardKph > 3f) brake = Mathf.Max(brake, input.Throttle * 0.0f);
+            if (input.Throttle > 0f && forwardKph < maxSpeedKph)
+                body.AddForce(transform.forward * input.Throttle * motorForce * nitroMultiplier, ForceMode.Force);
 
-            float speedLimit = throttle > 0f ? maxSpeedKph : reverseSpeedKph;
-            if (Mathf.Abs(forwardKph) < speedLimit)
+            if (input.Brake > 0f)
             {
-                float direction = forwardKph < -1f ? -1f : 1f;
-                body.AddForce(transform.forward * (throttle * motorForce * nitroMultiplier * direction), ForceMode.Force);
+                if (forwardKph > 1.5f)
+                    body.AddForce(-transform.forward * input.Brake * brakeForce, ForceMode.Force);
+                else if (forwardKph > -reverseSpeedKph)
+                    body.AddForce(-transform.forward * input.Brake * reverseForce, ForceMode.Force);
             }
-
-            if (brake > 0f)
-                body.AddForce(-body.velocity.normalized * brake * brakeForce, ForceMode.Force);
 
             float speed01 = Mathf.Clamp01(Mathf.Abs(forwardKph) / maxSpeedKph);
             float steerAngle = Mathf.Lerp(steeringAtLowSpeed, steeringAtHighSpeed, speed01);
-            float steer = input.Steering * steerAngle * Time.fixedDeltaTime;
+            float direction = forwardKph < -1f ? -1f : 1f;
+            float steer = input.Steering * steerAngle * direction * Time.fixedDeltaTime;
             if (body.velocity.sqrMagnitude > 1f)
                 body.MoveRotation(body.rotation * Quaternion.Euler(0f, steer, 0f));
 
-            Vector3 lateral = transform.right * Vector3.Dot(body.velocity, transform.right);
-            body.AddForce(-lateral * lateralGrip, ForceMode.Acceleration);
+            Vector3 lateralVelocity = transform.right * Vector3.Dot(body.velocity, transform.right);
+            body.AddForce(-lateralVelocity * lateralGrip, ForceMode.Acceleration);
             body.AddForce(-transform.up * (body.velocity.sqrMagnitude * downforce), ForceMode.Force);
         }
     }
