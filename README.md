@@ -73,3 +73,14 @@ ProjectSettings/
 ## Build target
 
 Android APK in landscape orientation. Android SDK/NDK, Unity Editor, build settings, and a physical Android test device are required for final export and validation.
+
+
+## Latest development update — race and menu reliability
+
+- Race checkpoint progress now resets automatically when a new countdown begins, allowing another attempt after a completed race.
+- The race HUD displays the numeric countdown and the GO signal.
+- Returning to the main menu pauses gameplay and resets the race state; starting a drive resumes time.
+- AI rivals now regulate speed around their target and stop at the end of the waypoint route instead of looping back to the first waypoint.
+- Rear brake lamps respond to brake input, and the four-wheel suspension controller includes initial anti-roll forces.
+
+**Validation status:** source changes are committed, but Unity compilation, scene generation, Play Mode testing, Android device profiling, and APK generation are still pending. Do not treat the current repository as a tested APK build.
