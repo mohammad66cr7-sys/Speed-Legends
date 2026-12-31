@@ -15,6 +15,7 @@ namespace SpeedLegends
         private GameObject preview;
         private int selectedIndex;
         private MobileButtonInput mobileInput;
+        private RaceEventController raceController;
 
         private void Start()
         {
@@ -44,8 +45,9 @@ namespace SpeedLegends
             mainPanel = Panel("Main Menu", new Color(.025f,.035f,.06f,.88f));
             titleText = Label(mainPanel.transform, "SPEED LEGENDS", 72, new Vector2(0, .72f), new Vector2(1, .95f));
             Button(mainPanel.transform, "FREE DRIVE", new Vector2(0, .48f), () => StartDrive());
-            Button(mainPanel.transform, "GARAGE", new Vector2(0, .31f), () => ShowGarage());
-            Button(mainPanel.transform, "QUIT", new Vector2(0, .14f), () => bootstrap.ExitGame());
+            Button(mainPanel.transform, "GARAGE", new Vector2(0, .34f), () => ShowGarage());
+            Button(mainPanel.transform, "RACE", new Vector2(0, .18f), StartRace);
+            Button(mainPanel.transform, "QUIT", new Vector2(0, .02f), () => bootstrap.ExitGame());
 
             garagePanel = Panel("Garage", new Color(.025f,.035f,.06f,.58f));
             Label(garagePanel.transform, "SELECT YOUR CAR", 48, new Vector2(.1f,.82f), new Vector2(.9f,.94f));
