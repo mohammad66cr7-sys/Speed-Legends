@@ -62,6 +62,30 @@ public static class SpeedLegendsSceneBuilder
             CreatePine(world.transform, new Vector3(x, 0f, z), trunkMat, leafMat, 0.85f + (i % 4) * 0.12f);
         }
 
+        Material signMat = MakeMaterial("Road Sign Yellow", new Color(0.95f, 0.68f, 0.08f), 0.1f);
+        Material signBackMat = MakeMaterial("Road Sign Back", new Color(0.12f, 0.14f, 0.16f), 0.25f);
+        for (int i = 0; i < 7; i++)
+        {
+            float z = 22f + i * 30f;
+            float side = (i % 2 == 0) ? -1f : 1f;
+            Vector3 position = new Vector3(side * 7.4f, 0f, z);
+            CreateRoadSign(world.transform, position, side, signMat, signBackMat);
+        }
+
+        for (int i = 0; i < 36; i++)
+        {
+            float z = -2f + i * 6.7f;
+            float side = (i % 2 == 0) ? -1f : 1f;
+            float x = side * (9.5f + (i % 3) * 1.1f);
+            var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            rock.name = "Roadside Boulder";
+            rock.transform.SetParent(world.transform);
+            rock.transform.position = new Vector3(x, 0.1f, z);
+            rock.transform.localScale = new Vector3(1.2f + (i % 3) * .35f, .65f + (i % 2) * .2f, 1.1f);
+            rock.GetComponent<Renderer>().sharedMaterial = rockMat;
+            Object.DestroyImmediate(rock.GetComponent<Collider>());
+        }
+
         var car = CreateCarPrefab(roadMat);
         PrefabUtility.SaveAsPrefabAsset(car, PrefabPath);
         Object.DestroyImmediate(car);
