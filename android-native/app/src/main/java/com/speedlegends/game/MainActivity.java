@@ -194,7 +194,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void showResults(long elapsed) {
         showOverlay("RACE COMPLETE");
         overlay.addView(label("TIME  "+(elapsed/1000)+" s",20));
-        addMenuButton("NEXT RACE",()->startRace(Math.min(2,session.raceIndex()+1)));
+        if (session.raceIndex() < GameSession.RACE_COUNT - 1) {
+            addMenuButton("NEXT RACE",()->startRace(session.raceIndex()+1));
+        } else {
+            addMenuButton("FINISH",()->showMainMenu());
+        }
         addMenuButton("MAIN MENU",()->showMainMenu());
     }
     @Override public void onSensorChanged(SensorEvent event) {
