@@ -189,6 +189,19 @@ public class RacingView extends GLSurfaceView {
                     draw(roadX+6.1f,2.6f,z-1.0f,0.07f,2.6f,0.07f,0.16f,0.17f,0.18f,1);
                     draw(roadX+6.1f,5.2f,z-1.0f,0.42f,0.08f,0.42f,0.95f,0.78f,0.42f,1);
                 }
+                // Route identity: urban direction boards and snowbanks on the alpine course.
+                if(route==1 && i%4==0){
+                    draw(roadX-7.0f,1.65f,z+1.0f,0.07f,1.55f,0.07f,0.18f,0.19f,0.20f,1);
+                    draw(roadX-7.0f,3.05f,z+1.0f,1.05f,0.48f,0.12f,0.08f,0.28f,0.22f,1);
+                    draw(roadX-7.0f,3.05f,z+1.13f,0.78f,0.035f,0.025f,0.88f,0.91f,0.78f,1);
+                    draw(roadX+7.2f,1.45f,z-1.0f,0.07f,1.35f,0.07f,0.18f,0.19f,0.20f,1);
+                    draw(roadX+7.2f,2.68f,z-1.0f,0.92f,0.42f,0.12f,0.10f,0.25f,0.34f,1);
+                }else if(route==2 && i%2==0){
+                    draw(roadX-5.15f,0.12f,z+1.5f,0.55f,0.18f,1.9f,0.72f,0.80f,0.86f,1);
+                    draw(roadX+5.15f,0.12f,z-1.0f,0.55f,0.18f,1.9f,0.72f,0.80f,0.86f,1);
+                    draw(roadX-5.15f,0.29f,z+1.5f,0.42f,0.045f,1.5f,0.88f,0.91f,0.94f,1);
+                    draw(roadX+5.15f,0.29f,z-1.0f,0.42f,0.045f,1.5f,0.88f,0.91f,0.94f,1);
+                }
                 // Rock shelves and scattered boulders vary between the mountain stages.
                 if(route!=1 && i%4==0){
                     float rockR=route==2?0.30f:0.36f;
