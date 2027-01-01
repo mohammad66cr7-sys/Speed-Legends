@@ -44,6 +44,7 @@ public class RacingView extends GLSurfaceView {
         volatile float carZ=0,steer=0,speed=0,yaw=0,distance=0;
         final DrivingPhysics physics=new DrivingPhysics();
         CarCatalog.Car selectedCar=CarCatalog.CARS[0];
+        int selectedCarIndex=0;
         volatile boolean paused=true;
         volatile int cameraMode=0,raceIndex=0;
         long last=0;
@@ -173,12 +174,20 @@ public class RacingView extends GLSurfaceView {
         void drawPlayerCar(float nitro){
             float cx=physics.lateralPosition;
             float r=((selectedCar.color>>16)&255)/255f,g=((selectedCar.color>>8)&255)/255f,b=(selectedCar.color&255)/255f;
-            // Sculpted low-poly body with separate hood, cabin and glass surfaces.
-            draw(cx,0.48f,carZ,1.10f,0.30f,2.10f,r*0.88f,g*0.88f,b*0.88f,1);
-            draw(cx,0.64f,carZ+1.36f,0.98f,0.16f,0.72f,r,g,b,1);
-            draw(cx,0.68f,carZ+1.10f,0.91f,0.20f,0.82f,r*0.92f,g*0.92f,b*0.92f,1);
-            draw(cx,0.86f,carZ-0.05f,0.66f,0.28f,0.90f,0.035f,0.075f,0.105f,1);
-            draw(cx,0.96f,carZ-0.08f,0.53f,0.06f,0.72f,0.20f,0.29f,0.34f,1);
+            // Five distinct body silhouettes, reused across ten tuned car variants.
+            int style=selectedCarIndex%5;
+            float bodyW=style==0?1.10f:(style==1?1.18f:(style==2?1.02f:(style==3?1.14f:1.06f)));
+            float bodyH=style==2?0.34f:(style==4?0.27f:0.30f);
+            float bodyL=style==1?2.24f:(style==3?1.96f:2.10f);
+            float roofW=style==1?0.72f:(style==2?0.59f:0.66f);
+            float roofH=style==2?0.23f:(style==4?0.34f:0.28f);
+            float roofZ=style==3?-0.18f:(style==4?0.10f:-0.05f);
+            // Layered body, hood and cabin proportions create coupe, GT, muscle and supercar profiles.
+            draw(cx,0.48f,carZ,bodyW,bodyH,bodyL,r*0.88f,g*0.88f,b*0.88f,1);
+            draw(cx,0.64f,carZ+1.36f,bodyW*0.89f,0.16f,style==3?0.62f:0.72f,r,g,b,1);
+            draw(cx,0.68f,carZ+1.10f,bodyW*0.83f,0.20f,0.82f,r*0.92f,g*0.92f,b*0.92f,1);
+            draw(cx,0.86f+roofH-0.28f,carZ+roofZ,roofW,roofH,style==1?1.02f:0.90f,0.035f,0.075f,0.105f,1);
+            draw(cx,0.96f+roofH-0.28f,carZ+roofZ-0.03f,roofW*0.80f,0.06f,0.72f,0.20f,0.29f,0.34f,1);
             // Windscreen, rear glass and side windows.
             draw(cx,0.91f,carZ+0.68f,0.76f,0.16f,0.10f,0.045f,0.095f,0.13f,1);
             draw(cx,0.91f,carZ-0.72f,0.72f,0.14f,0.10f,0.035f,0.075f,0.105f,1);
@@ -188,7 +197,7 @@ public class RacingView extends GLSurfaceView {
                 draw(cx+side*1.02f,0.72f,carZ+0.48f,0.18f,0.07f,0.20f,r*0.8f,g*0.8f,b*0.8f,1);
             }
             // Sport rear wing, splitter and subtle body trim.
-            draw(cx,0.78f,carZ-1.78f,1.02f,0.07f,0.16f,0.08f,0.09f,0.11f,1);
+            draw(cx,style==2?0.86f:0.78f,carZ-1.78f,style==3?0.78f:1.02f,style==4?0.11f:0.07f,0.16f,0.08f,0.09f,0.11f,1);
             draw(cx-0.72f,0.67f,carZ-1.78f,0.06f,0.18f,0.07f,0.12f,0.13f,0.15f,1);
             draw(cx+0.72f,0.67f,carZ-1.78f,0.06f,0.18f,0.07f,0.12f,0.13f,0.15f,1);
             draw(cx,0.43f,carZ+1.86f,0.72f,0.045f,0.18f,0.16f,0.17f,0.18f,1);
@@ -213,7 +222,7 @@ public class RacingView extends GLSurfaceView {
                 }
             }
         }
-        void selectCar(int index){if(index>=0&&index<CarCatalog.CARS.length)selectedCar=CarCatalog.CARS[index];}
+        void selectCar(int index){if(index>=0&&index<CarCatalog.CARS.length){selectedCarIndex=index;selectedCar=CarCatalog.CARS[index];}}
         void drawPyramid(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){
             Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.scaleM(model,0,sx,sy,sz);
             Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES20.glUniformMatrix4fv(matrix,1,false,mvp,0);GLES20.glUniformMatrix4fv(modelMatrix,1,false,model,0);
