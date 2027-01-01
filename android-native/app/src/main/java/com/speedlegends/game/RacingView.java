@@ -127,7 +127,19 @@ public class RacingView extends GLSurfaceView {
                 draw(roadX+3.52f,-0.01f,z,0.10f,0.045f,4.2f,0.92f,0.87f,0.68f,1);
                 draw(roadX-4.05f,-0.08f,z,0.42f,0.12f,4.2f,0.32f,0.28f,0.22f,1);
                 draw(roadX+4.05f,-0.08f,z,0.42f,0.12f,4.2f,0.32f,0.28f,0.22f,1);
-                if(i%2==0)draw(roadX,-0.0f,z,0.075f,0.025f,1.35f,0.94f,0.91f,0.76f,1);
+                // Bright edge paint and alternating shoulder rumble strips.
+                draw(roadX-3.39f,0.012f,z,0.035f,0.018f,4.0f,0.96f,0.91f,0.72f,1);
+                draw(roadX+3.39f,0.012f,z,0.035f,0.018f,4.0f,0.96f,0.91f,0.72f,1);
+                if(i%2==0){
+                    draw(roadX-3.18f,0.018f,z,0.20f,0.022f,0.62f,0.78f,0.18f,0.12f,1);
+                    draw(roadX+3.18f,0.018f,z,0.20f,0.022f,0.62f,0.78f,0.18f,0.12f,1);
+                    draw(roadX,-0.0f,z,0.075f,0.025f,1.35f,0.94f,0.91f,0.76f,1);
+                }
+                // Small reflective roadside markers for depth and night visibility.
+                if(i%3==0){
+                    draw(roadX-4.43f,0.30f,z,0.055f,0.12f,0.055f,0.92f,0.78f,0.42f,1);
+                    draw(roadX+4.43f,0.30f,z,0.055f,0.12f,0.055f,0.92f,0.78f,0.42f,1);
+                }
                 // Metal roadside rails and posts.
                 draw(roadX-4.35f,0.38f,z,0.07f,0.055f,4.0f,0.48f,0.52f,0.55f,1);
                 draw(roadX+4.35f,0.38f,z,0.07f,0.055f,4.0f,0.48f,0.52f,0.55f,1);
@@ -139,7 +151,12 @@ public class RacingView extends GLSurfaceView {
                 if(i%1==0){
                     tree(roadX-6.8f,z+1,1.0f+(i%3)*0.12f);
                     tree(roadX+7.0f,z+3,1.1f+(i%2)*0.16f);
-                    if(i%2==0){tree(roadX-10.5f,z+5,1.35f);tree(roadX+11.2f,z+1,1.45f);}
+                    if(i%2==0){
+                        tree(roadX-10.5f,z+5,1.35f);
+                        tree(roadX+11.2f,z+1,1.45f);
+                        draw(roadX-8.9f,-0.02f,z+2,0.55f,0.34f,0.48f,0.34f,0.32f,0.29f,1);
+                        draw(roadX+9.4f,-0.02f,z+4,0.72f,0.42f,0.58f,0.38f,0.35f,0.31f,1);
+                    }
                     if(i%3==0){tree(roadX-14f,z+7,1.7f);tree(roadX+15f,z+8,1.65f);}
                 }
             }
