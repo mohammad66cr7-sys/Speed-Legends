@@ -29,6 +29,7 @@ public class RacingView extends GLSurfaceView {
     public void setRaceIndex(int index){renderer.raceIndex=Math.max(0,Math.min(2,index));}
     public float getDistance(){return renderer.distance;}
     public float getSpeed(){return renderer.speed;}
+    public float getNitroRemaining(){return renderer.physics.nitroRemaining();}
     public void resetRun(){queueEvent(()->{renderer.physics.reset();renderer.carZ=0;renderer.distance=0;renderer.speed=0;renderer.steer=0;renderer.yaw=0;renderer.tiltInput=0;renderer.last=0;renderer.clearControls();});}
 
     private static final class RaceRenderer implements Renderer {
