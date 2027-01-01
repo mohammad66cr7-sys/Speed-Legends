@@ -155,8 +155,25 @@ public class RacingView extends GLSurfaceView {
                     draw(roadX-4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
                     draw(roadX+4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
                 }
-                // Rock shelves and scattered boulders vary between the three mountain stages.
-                if(i%4==0){
+                // Urban stage: compact blocks, lit windows and street lamps.
+                if(route==1 && i%2==0){
+                    float heightL=5.5f+(i%3)*1.7f;
+                    float heightR=6.2f+((i+1)%3)*1.5f;
+                    float shade=0.24f+(i%3)*0.045f;
+                    draw(roadX-10.2f,heightL*0.5f,z+1.5f,2.0f,heightL*0.5f,3.2f,shade,shade+0.035f,shade+0.07f,1);
+                    draw(roadX+10.4f,heightR*0.5f,z-1.0f,2.1f,heightR*0.5f,3.0f,shade+0.045f,shade+0.02f,shade,1);
+                    for(int floor=1;floor<3;floor++){
+                        float wy=1.0f+floor*1.65f;
+                        draw(roadX-10.2f,wy,z+1.5f,1.55f,0.34f,0.035f,0.72f,0.72f,0.62f,1);
+                        draw(roadX+10.4f,wy,z-1.0f,1.62f,0.34f,0.035f,0.72f,0.72f,0.62f,1);
+                    }
+                    draw(roadX-6.1f,2.6f,z+1.5f,0.07f,2.6f,0.07f,0.16f,0.17f,0.18f,1);
+                    draw(roadX-6.1f,5.2f,z+1.5f,0.42f,0.08f,0.42f,0.95f,0.78f,0.42f,1);
+                    draw(roadX+6.1f,2.6f,z-1.0f,0.07f,2.6f,0.07f,0.16f,0.17f,0.18f,1);
+                    draw(roadX+6.1f,5.2f,z-1.0f,0.42f,0.08f,0.42f,0.95f,0.78f,0.42f,1);
+                }
+                // Rock shelves and scattered boulders vary between the mountain stages.
+                if(route!=1 && i%4==0){
                     float rockR=route==2?0.30f:0.36f;
                     float rockG=route==2?0.33f:0.35f;
                     float rockB=route==2?0.39f:0.32f;
