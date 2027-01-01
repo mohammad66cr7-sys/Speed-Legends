@@ -109,8 +109,8 @@ public class RacingView extends GLSurfaceView {
             draw(0,-1.25f,carZ+8,105,0.18f,125,0.20f,0.34f,0.20f,1);
             draw(0,-0.90f,carZ+8,72,0.10f,110,0.25f,0.39f,0.22f,1);
             // Layered mountain silhouettes give the route depth without expensive assets.
-            for(int i=0;i<9;i++){
-                float z=carZ+38+i*18;
+            for(int i=0;i<7;i++){
+                float z=carZ+42+i*22;
                 float x=(i%2==0?-1:1)*(19+(i%3)*7);
                 drawPyramid(x,-0.1f,z,15+(i%3)*4,17+(i%4)*5,19,0.30f,0.37f,0.39f);
                 drawPyramid(x+(i%2==0?8:-8),-0.1f,z+8,10,12+(i%3)*3,13,0.38f,0.44f,0.44f);
@@ -148,10 +148,10 @@ public class RacingView extends GLSurfaceView {
                     draw(roadX+4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
                 }
                 // Dense evergreen forest, alternating distance and scale.
-                if(i%1==0){
+                if(i%2==0){
                     tree(roadX-6.8f,z+1,1.0f+(i%3)*0.12f);
                     tree(roadX+7.0f,z+3,1.1f+(i%2)*0.16f);
-                    if(i%2==0){
+                    if(i%4==0){
                         tree(roadX-10.5f,z+5,1.35f);
                         tree(roadX+11.2f,z+1,1.45f);
                         draw(roadX-8.9f,-0.02f,z+2,0.55f,0.34f,0.48f,0.34f,0.32f,0.29f,1);
