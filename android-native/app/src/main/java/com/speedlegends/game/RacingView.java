@@ -32,7 +32,7 @@ public class RacingView extends GLSurfaceView {
     public void resetRun(){queueEvent(()->{renderer.physics.reset();renderer.carZ=0;renderer.distance=0;renderer.speed=0;renderer.steer=0;renderer.yaw=0;renderer.tiltInput=0;renderer.last=0;renderer.clearControls();});}
 
     private static final class RaceRenderer implements Renderer {
-        private final float[] controls=new float[5];
+        private final float[] controls=new float[6];
         private final Object controlsLock=new Object();
         void setControl(int key,float value){if(key<0||key>=controls.length)return;synchronized(controlsLock){controls[key]=Math.max(0f,Math.min(1f,value));}}
         void clearControls(){synchronized(controlsLock){for(int i=0;i<controls.length;i++)controls[i]=0f;}}
