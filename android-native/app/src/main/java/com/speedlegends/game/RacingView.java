@@ -94,9 +94,10 @@ public class RacingView extends GLSurfaceView {
                 steer=physics.steering;speed=physics.speedKmh;yaw=physics.heading;
                 carZ+=speed*dt*0.035f;distance=Math.max(0,carZ);
             }else speed*=0.94f;
-            float skyR=raceIndex==0?0.48f:(raceIndex==1?0.30f:0.19f);
-            float skyG=raceIndex==0?0.68f:(raceIndex==1?0.43f:0.29f);
-            float skyB=raceIndex==0?0.84f:(raceIndex==1?0.58f:0.43f);
+            // Distinct atmosphere for each event: alpine morning, warm city dusk, cold highland evening.
+            float skyR=raceIndex==0?0.40f:(raceIndex==1?0.48f:0.13f);
+            float skyG=raceIndex==0?0.63f:(raceIndex==1?0.34f:0.20f);
+            float skyB=raceIndex==0?0.82f:(raceIndex==1?0.48f:0.34f);
             GLES20.glClearColor(skyR,skyG,skyB,1f);
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
             GLES20.glUseProgram(program);
@@ -134,6 +135,17 @@ public class RacingView extends GLSurfaceView {
                 draw(roadX-3.52f,-0.01f,z,0.10f,0.045f,4.2f,0.92f,0.87f,0.68f,1);
                 draw(roadX+3.52f,-0.01f,z,0.10f,0.045f,4.2f,0.92f,0.87f,0.68f,1);
                 draw(roadX-4.05f,-0.08f,z,0.42f,0.12f,4.2f,0.32f,0.28f,0.22f,1);
+                // Route-specific roadside lighting and reflective markers.
+                if(route==0 && i%3==0){
+                    draw(roadX-4.55f,1.55f,z,0.055f,1.55f,0.055f,0.22f,0.25f,0.22f,1);
+                    draw(roadX-4.55f,3.08f,z,0.34f,0.07f,0.34f,0.92f,0.88f,0.66f,1);
+                }else if(route==1 && i%2==0){
+                    draw(roadX-4.55f,0.22f,z,0.07f,0.24f,0.07f,0.15f,0.16f,0.18f,1);
+                    draw(roadX-4.55f,0.48f,z,0.16f,0.12f,0.16f,0.98f,0.70f,0.32f,1);
+                }else if(route==2 && i%3==0){
+                    draw(roadX+4.55f,0.62f,z,0.10f,0.62f,0.10f,0.62f,0.70f,0.78f,1);
+                    draw(roadX+4.55f,1.25f,z,0.20f,0.09f,0.20f,0.70f,0.84f,1.0f,1);
+                }
                 draw(roadX+4.05f,-0.08f,z,0.42f,0.12f,4.2f,0.32f,0.28f,0.22f,1);
                 // Bright edge paint and alternating shoulder rumble strips.
                 draw(roadX-3.39f,0.012f,z,0.035f,0.018f,4.0f,0.96f,0.91f,0.72f,1);
