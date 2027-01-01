@@ -118,6 +118,11 @@ public class RacingView extends GLSurfaceView {
                 drawPyramid(x,-0.1f,z,15+(i%3)*4,17+(i%4)*5,19,0.30f,0.37f,0.39f);
                 drawPyramid(x+(i%2==0?8:-8),-0.1f,z+8,10,12+(i%3)*3,13,0.38f,0.44f,0.44f);
                 drawPyramid(x,-0.05f,z-1,7,5,10,0.68f,0.72f,0.70f);
+                // Snow caps are reserved for the cold highland event.
+                if(raceIndex==2){
+                    drawPyramid(x,-0.1f+17+(i%4)*5*0.72f,z,5.2f+(i%2),3.8f,6.2f,0.78f,0.84f,0.88f);
+                    drawPyramid(x+(i%2==0?8:-8),-0.1f+12+(i%3)*3*0.72f,z+8,3.5f,2.8f,4.0f,0.83f,0.88f,0.91f);
+                }
             }
             int route=raceIndex;
             for(int i=-2;i<15;i++){
