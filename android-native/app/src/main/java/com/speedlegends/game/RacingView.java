@@ -59,7 +59,7 @@ public class RacingView extends GLSurfaceView {
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);
             GLES20.glDisable(GLES20.GL_CULL_FACE);
             String vs="attribute vec4 aPos; uniform mat4 uMvp; uniform mat4 uModel; uniform vec3 uCamera; varying float vFog; varying float vHeight; void main(){ vec4 world=uModel*aPos; gl_Position=uMvp*aPos; vFog=clamp((distance(world.xyz,uCamera)-28.0)/105.0,0.0,0.82); vHeight=world.y; }";
-            String fs="precision mediump float; uniform vec4 uColor; uniform vec3 uFogColor; varying float vFog; varying float vHeight; void main(){ float light=0.90+0.10*clamp(vHeight*0.08+0.5,0.0,1.0); vec3 base=uColor.rgb*light; gl_FragColor=vec4(mix(base,uFogColor,vFog),uColor.a); }";
+            String fs="precision mediump float; uniform vec4 uColor; uniform vec3 uFogColor; varying float vFog; varying float vHeight; void main(){ float heightLight=clamp(vHeight*0.10+0.52,0.0,1.0); float light=0.84+0.16*heightLight; vec3 warmTint=vec3(1.02,0.99,0.94); vec3 base=uColor.rgb*light*warmTint; float haze=smoothstep(0.05,0.82,vFog); vec3 atmospheric=mix(uFogColor,vec3(0.68,0.76,0.79),0.28); gl_FragColor=vec4(mix(base,atmospheric,haze),uColor.a); }";
             program=link(vs,fs);
             pos=GLES20.glGetAttribLocation(program,"aPos");
             color=GLES20.glGetUniformLocation(program,"uColor");
@@ -202,8 +202,14 @@ public class RacingView extends GLSurfaceView {
             draw(cx-0.78f,0.50f,carZ+1.92f,0.19f,0.07f,0.10f,0.96f,0.91f,0.70f,1);
             draw(cx+0.78f,0.50f,carZ+1.92f,0.19f,0.07f,0.10f,0.96f,0.91f,0.70f,1);
             if(!paused&&nitro>0&&physics.isNitroActive(true)){
-                draw(cx-0.40f,0.39f,carZ-1.72f,0.13f,0.12f,0.78f,0.15f,0.72f,1.0f,1);
-                draw(cx+0.40f,0.39f,carZ-1.72f,0.13f,0.12f,0.78f,0.15f,0.72f,1.0f,1);
+                // Compact layered exhaust glow: vivid core with a cyan outer plume.
+                float pulse=0.88f+(float)Math.sin(System.nanoTime()*0.000000018)*0.12f;
+                for(int side=-1;side<=1;side+=2){
+                    float ex=cx+side*0.40f;
+                    draw(ex,0.39f,carZ-1.98f,0.19f,0.15f,0.78f,0.02f,0.48f,0.95f,1);
+                    draw(ex,0.39f,carZ-2.20f,0.105f*pulse,0.09f,0.62f,0.10f,0.88f,1.0f,1);
+                    draw(ex,0.39f,carZ-2.38f,0.055f*pulse,0.055f,0.42f,0.82f,0.96f,1.0f,1);
+                }
             }
         }
         void selectCar(int index){if(index>=0&&index<CarCatalog.CARS.length)selectedCar=CarCatalog.CARS[index];}
