@@ -289,6 +289,16 @@ public class RacingView extends GLSurfaceView {
             if(style==0||style==2){
                 draw(cx,0.655f,carZ+0.30f,0.055f,0.018f,0.68f,Math.min(1f,r*1.2f),Math.min(1f,g*1.2f),Math.min(1f,b*1.2f),1);
             }
+            // Racing livery: paired shoulder stripes and a contrasting roof panel.
+            float stripeR=style==0?0.92f:(style==1?0.88f:(style==2?0.12f:(style==3?0.92f:0.16f)));
+            float stripeG=style==0?0.92f:(style==1?0.28f:(style==2?0.78f:(style==3?0.76f:0.82f)));
+            float stripeB=style==0?0.96f:(style==1?0.12f:(style==2?0.96f:(style==3?0.18f:0.92f)));
+            for(int side=-1;side<=1;side+=2){
+                draw(cx+side*0.72f,0.655f,carZ+1.42f,0.055f,0.018f,0.43f,stripeR,stripeG,stripeB,1);
+                draw(cx+side*0.78f,0.655f,carZ-1.28f,0.045f,0.018f,0.38f,stripeR,stripeG,stripeB,1);
+                draw(cx+side*1.015f,0.49f,carZ-0.02f,0.025f,0.035f,0.62f,0.62f,0.66f,0.70f,1);
+            }
+            draw(cx,0.86f+roofH-0.28f,carZ+roofZ,roofW*0.13f,roofH*0.94f,0.78f,stripeR,stripeG,stripeB,1);
             // Class-specific signature details: vents, intakes and roof aero.
             if(style==0){
                 for(int side=-1;side<=1;side+=2){
