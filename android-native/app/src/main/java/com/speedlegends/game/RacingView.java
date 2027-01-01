@@ -203,9 +203,26 @@ public class RacingView extends GLSurfaceView {
             draw(cx,0.43f,carZ+1.86f,0.72f,0.045f,0.18f,0.16f,0.17f,0.18f,1);
             draw(cx,0.34f,carZ+2.02f,1.08f,0.12f,0.17f,0.08f,0.09f,0.11f,1);
             draw(cx,0.34f,carZ-2.02f,1.08f,0.12f,0.17f,0.10f,0.10f,0.12f,1);
+            // Four tyres with visible alloy hubs and brake-disc accents.
             for(int side=-1;side<=1;side+=2)for(int front=-1;front<=1;front+=2){
-                draw(cx+side*0.94f,0.31f,carZ+front*1.25f,0.20f,0.34f,0.46f,0.018f,0.020f,0.024f,1);
-                draw(cx+side*0.78f,0.55f,carZ+1.62f,0.16f,0.07f,0.22f,0.96f,0.88f,0.62f,1);
+                float wx=cx+side*(bodyW*0.86f);
+                float wz=carZ+front*(bodyL*0.59f);
+                draw(wx,0.31f,wz,0.20f,0.34f,0.46f,0.018f,0.020f,0.024f,1);
+                draw(wx+side*0.205f,0.31f,wz,0.035f,0.19f,0.22f,0.48f,0.52f,0.56f,1);
+                draw(wx+side*0.235f,0.31f,wz,0.025f,0.10f,0.12f,0.12f,0.15f,0.18f,1);
+                draw(cx+side*(bodyW*0.72f),0.55f,carZ+1.62f,0.16f,0.07f,0.22f,0.96f,0.88f,0.62f,1);
+            }
+            // Side skirts, front grille and hood accents vary with the selected class.
+            for(int side=-1;side<=1;side+=2){
+                draw(cx+side*(bodyW*0.91f),0.35f,carZ,0.075f,0.12f,1.38f,0.075f,0.085f,0.095f,1);
+                draw(cx+side*0.34f,0.48f,carZ+1.93f,0.20f,0.055f,0.035f,0.055f,0.065f,0.075f,1);
+                if(style==1||style==3){
+                    draw(cx+side*0.52f,0.72f,carZ+0.92f,0.22f,0.025f,0.30f,0.10f,0.12f,0.14f,1);
+                }
+            }
+            draw(cx,0.39f,carZ+2.04f,0.40f,0.10f,0.045f,0.025f,0.030f,0.035f,1);
+            if(style==0||style==2){
+                draw(cx,0.655f,carZ+0.30f,0.055f,0.018f,0.68f,Math.min(1f,r*1.2f),Math.min(1f,g*1.2f),Math.min(1f,b*1.2f),1);
             }
             draw(cx-0.78f,0.53f,carZ-1.65f,0.16f,0.08f,0.24f,0.95f,0.04f,0.025f,1);
             draw(cx+0.78f,0.53f,carZ-1.65f,0.16f,0.08f,0.24f,0.95f,0.04f,0.025f,1);
