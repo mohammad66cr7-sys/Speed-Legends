@@ -160,6 +160,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         LinearLayout right=new LinearLayout(this);
         right.addView(holdButton("BRAKE",RacingView.BRAKE));
         right.addView(holdButton("GAS",RacingView.GAS));
+        right.addView(holdButton("REVERSE",RacingView.REVERSE));
         right.addView(holdButton("NITRO",RacingView.NITRO));
         FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,68,Gravity.BOTTOM|Gravity.RIGHT);
         rp.rightMargin=12;rp.bottomMargin=12;root.addView(right,rp);
