@@ -34,7 +34,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private int selectedCar=0;
     private final GameSession session=new GameSession();
     private final Handler handler=new Handler(Looper.getMainLooper());
-    private TextView raceInfo, speedInfo;
+    private TextView raceInfo, speedInfo, nitroInfo;
     private ToneGenerator tones;
     private int lastCountdown=-1;
     private int nextCheckpoint=0;
@@ -43,7 +43,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private long pausedAtMs=0;
     private long totalPausedMs=0;
     private final Runnable raceTicker=new Runnable(){ public void run(){ updateRace(); if(session.mode()==GameSession.Mode.COUNTDOWN||session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,100); }};
-    private final Runnable hudTicker=new Runnable(){ public void run(){ if(game!=null && speedInfo!=null) speedInfo.setText((game.getSpeed()<0?"R ":"")+((int)Math.abs(game.getSpeed()))+" KM/H"); if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.COUNTDOWN || session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,150); }};
+    private final Runnable hudTicker=new Runnable(){ public void run(){ if(game!=null && speedInfo!=null){ speedInfo.setText((game.getSpeed()<0?"R ":"")+((int)Math.abs(game.getSpeed()))+" KM/H"); if(nitroInfo!=null) nitroInfo.setText("NITRO  "+(int)(game.getNitroRemaining()/2.4f*100f)+"%"); } if(session.mode()==GameSession.Mode.FREE_DRIVE || session.mode()==GameSession.Mode.COUNTDOWN || session.mode()==GameSession.Mode.RACE) handler.postDelayed(this,150); }};
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -151,6 +151,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         raceInfo=label("READY",18); raceInfo.setBackgroundColor(0x99000000);
         speedInfo=label("0 KM/H",16); speedInfo.setBackgroundColor(0x99000000);
         FrameLayout.LayoutParams si=new FrameLayout.LayoutParams(150,42,Gravity.TOP|Gravity.LEFT); si.topMargin=52; si.leftMargin=8; root.addView(speedInfo,si);
+        nitroInfo=label("NITRO  100%",13); nitroInfo.setBackgroundColor(0x99000000);
+        FrameLayout.LayoutParams ni=new FrameLayout.LayoutParams(150,34,Gravity.TOP|Gravity.LEFT); ni.topMargin=98; ni.leftMargin=8; root.addView(nitroInfo,ni);
         FrameLayout.LayoutParams ri=new FrameLayout.LayoutParams(260,48,Gravity.TOP|Gravity.CENTER_HORIZONTAL); ri.topMargin=4; root.addView(raceInfo,ri);
         LinearLayout left=new LinearLayout(this);
         left.addView(holdButton("◀",RacingView.LEFT));
