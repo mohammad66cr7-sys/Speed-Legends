@@ -13,12 +13,13 @@ public final class DrivingPhysics {
     }
 
     public void update(float dt, float steerInput, float throttle, float brake,
-                       boolean nitroPressed, CarCatalog.Car car) {
+                       float reverse, boolean nitroPressed, CarCatalog.Car car) {
         if (car==null) return;
         dt=clamp(dt,0.001f,0.05f);
         steerInput=clamp(steerInput,-1f,1f);
         throttle=clamp(throttle,0f,1f);
         brake=clamp(brake,0f,1f);
+        reverse=clamp(reverse,0f,1f);
         float steerRate=1f-(float)Math.exp(-dt*8.5f*car.handling);
         steering += (steerInput-steering)*steerRate;
 
@@ -30,15 +31,19 @@ public final class DrivingPhysics {
 
         float max=145f*car.topSpeed+(boosting?34f:0f);
         float accel=throttle*(38f*car.acceleration)+(boosting?28f:0f);
+        float reverseAccel=reverse*24f*car.acceleration;
         float drag=5.5f+Math.abs(speedKmh)*0.055f;
         float signedDrag=speedKmh>0.1f?drag:(speedKmh< -0.1f?-drag:0f);
         if (brake > 0f) {
-            if (speedKmh > 1f) speedKmh -= brake*92f*dt;
-            else speedKmh -= brake*28f*dt;
+            if (speedKmh > 0.8f) speedKmh = Math.max(0f,speedKmh-brake*105f*dt);
+            else if (speedKmh < -0.8f) speedKmh = Math.min(0f,speedKmh+brake*105f*dt);
+        } else if (reverse > 0f) {
+            if (speedKmh > 0.8f) speedKmh=Math.max(0f,speedKmh-105f*dt);
+            else speedKmh=Math.max(-32f,speedKmh+(reverseAccel+ (speedKmh<0?drag:-drag))*dt);
         } else {
             speedKmh += (accel-signedDrag)*dt;
         }
-        speedKmh=clamp(speedKmh,-35f,max);
+        speedKmh=clamp(speedKmh,-32f,max);
 
         float speedFactor=0.22f+Math.abs(speedKmh)/145f;
         lateralPosition += steering*speedFactor*dt*5.2f;
