@@ -172,6 +172,19 @@ public class RacingView extends GLSurfaceView {
                     draw(roadX-4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
                     draw(roadX+4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
                 }
+                // Urban asphalt details: dashed lane separators and sidewalk curbs.
+                if(route==1){
+                    if(i%2==0){
+                        draw(roadX,-0.002f,z,0.045f,0.022f,1.65f,0.92f,0.84f,0.58f,1);
+                        draw(roadX-3.72f,0.10f,z,0.18f,0.12f,4.0f,0.38f,0.39f,0.40f,1);
+                        draw(roadX+3.72f,0.10f,z,0.18f,0.12f,4.0f,0.38f,0.39f,0.40f,1);
+                    }
+                    if(i%6==0){
+                        for(int stripe=-2;stripe<=2;stripe++){
+                            draw(roadX+stripe*0.82f,0.025f,z+2.65f,0.24f,0.025f,0.58f,0.82f,0.84f,0.82f,1);
+                        }
+                    }
+                }
                 // Urban stage: compact blocks, lit windows and street lamps.
                 if(route==1 && i%2==0){
                     float heightL=5.5f+(i%3)*1.7f;
