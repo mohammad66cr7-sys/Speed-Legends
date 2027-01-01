@@ -123,6 +123,12 @@ public class RacingView extends GLSurfaceView {
                 float z=carZ+i*8f;
                 float bend=(float)Math.sin((z+carZ)*(route==0?0.018f:(route==1?0.026f:0.034f)))*(route==0?2.0f:(route==1?2.8f:3.4f));
                 float roadX=bend;
+                // Broad terrain shoulders make the road sit inside a landscape rather than float.
+                float groundR=route==0?0.20f:(route==1?0.24f:0.16f);
+                float groundG=route==0?0.31f:(route==1?0.25f:0.20f);
+                float groundB=route==0?0.19f:(route==1?0.20f:0.22f);
+                draw(roadX-13.0f,-0.34f,z,8.4f,0.22f,4.5f,groundR,groundG,groundB,1);
+                draw(roadX+13.0f,-0.34f,z,8.4f,0.22f,4.5f,groundR,groundG,groundB,1);
                 draw(roadX,-0.20f,z,7.2f,0.18f,4.25f,0.105f,0.12f,0.15f,1);
                 draw(roadX,-0.015f,z,6.85f,0.025f,4.0f,0.19f,0.20f,0.22f,1);
                 draw(roadX-3.52f,-0.01f,z,0.10f,0.045f,4.2f,0.92f,0.87f,0.68f,1);
@@ -148,6 +154,18 @@ public class RacingView extends GLSurfaceView {
                 if(i%2==0){
                     draw(roadX-4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
                     draw(roadX+4.35f,0.13f,z,0.08f,0.28f,0.08f,0.36f,0.38f,0.40f,1);
+                }
+                // Rock shelves and scattered boulders vary between the three mountain stages.
+                if(i%4==0){
+                    float rockR=route==2?0.30f:0.36f;
+                    float rockG=route==2?0.33f:0.35f;
+                    float rockB=route==2?0.39f:0.32f;
+                    draw(roadX-8.0f,0.10f,z+2.0f,1.05f,0.62f,1.55f,rockR,rockG,rockB,1);
+                    draw(roadX+8.7f,0.12f,z-1.0f,1.25f,0.72f,1.35f,rockR*0.92f,rockG*0.94f,rockB,1);
+                    if(route==2){
+                        draw(roadX-8.0f,0.69f,z+2.0f,0.72f,0.12f,1.02f,0.72f,0.78f,0.82f,1);
+                        draw(roadX+8.7f,0.80f,z-1.0f,0.82f,0.12f,0.90f,0.72f,0.78f,0.82f,1);
+                    }
                 }
                 // Dense evergreen forest, alternating distance and scale.
                 if(i%2==0){
