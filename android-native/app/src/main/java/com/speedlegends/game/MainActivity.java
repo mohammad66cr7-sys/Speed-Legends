@@ -102,25 +102,38 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void showMainMenu() {
         session.returnToMenu(); game.setPaused(true); game.clearControls();
         showOverlay("SPEED LEGENDS");
-        overlay.addView(label("MOUNTAIN RACING  •  ANDROID",13));
+        TextView subtitle=label("MOUNTAIN RACING  •  ANDROID",12);
+        subtitle.setTextColor(0xffd9bd82);
+        overlay.addView(subtitle,new LinearLayout.LayoutParams(-1,34));
+        TextView selected=label("CURRENT CAR  •  "+CarCatalog.CARS[selectedCar].name,14);
+        selected.setTextColor(0xfff0d9a5);
+        overlay.addView(selected,new LinearLayout.LayoutParams(-1,38));
         addMenuButton("GARAGE  /  10 CARS",()->showGarage());
         addMenuButton("FREE DRIVE",()->startFreeDrive());
-        addMenuButton("RACE 1",()->startRace(0));
-        addMenuButton("RACE 2",()->startRace(1));
-        addMenuButton("RACE 3",()->startRace(2));
+        addMenuButton("RACE 1  •  BEGINNER",()->startRace(0));
+        addMenuButton("RACE 2  •  ADVANCED",()->startRace(1));
+        addMenuButton("RACE 3  •  EXPERT",()->startRace(2));
     }
     private void showGarage() {
         session.openGarage();
-        showOverlay("SELECT YOUR CAR");
-        carName=label("",19); overlay.addView(carName);
+        showOverlay("GARAGE");
+        TextView counter=label("CAR  "+(selectedCar+1)+"  /  "+CarCatalog.CARS.length,12);
+        counter.setTextColor(0xffd9bd82);
+        overlay.addView(counter,new LinearLayout.LayoutParams(-1,28));
+        carName=label("",21);
+        carName.setTextColor(0xffffe3a1);
+        overlay.addView(carName,new LinearLayout.LayoutParams(-1,54));
         refreshCarName();
+        TextView hint=label("CHOOSE A CAR FOR YOUR NEXT DRIVE",11);
+        hint.setTextColor(0xffaebbc8);
+        overlay.addView(hint,new LinearLayout.LayoutParams(-1,30));
         LinearLayout row=new LinearLayout(this);
         row.setGravity(Gravity.CENTER);
-        row.addView(button("PREVIOUS",()->changeCar(-1)),new LinearLayout.LayoutParams(0,54,1));
-        row.addView(button("NEXT",()->changeCar(1)),new LinearLayout.LayoutParams(0,54,1));
-        overlay.addView(row);
-        addMenuButton("SELECT THIS CAR",()->{game.selectCar(selectedCar);showMainMenu();});
-        addMenuButton("BACK",()->showMainMenu());
+        row.addView(button("‹  PREVIOUS",()->changeCar(-1)),new LinearLayout.LayoutParams(0,54,1));
+        row.addView(button("NEXT  ›",()->changeCar(1)),new LinearLayout.LayoutParams(0,54,1));
+        overlay.addView(row,new LinearLayout.LayoutParams(-1,58));
+        addMenuButton("CONFIRM CAR",()->{game.selectCar(selectedCar);showMainMenu();});
+        addMenuButton("BACK TO MENU",()->showMainMenu());
     }
     private void changeCar(int delta) {
         selectedCar=(selectedCar+delta+CarCatalog.CARS.length)%CarCatalog.CARS.length;
@@ -128,7 +141,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         game.selectCar(selectedCar);
     }
     private void refreshCarName() {
-        if(carName!=null) carName.setText((selectedCar+1)+" / 10    "+CarCatalog.CARS[selectedCar].name);
+        if(carName!=null) carName.setText(CarCatalog.CARS[selectedCar].name);
+        if(overlay!=null && overlay.getChildCount()>1 && overlay.getChildAt(1) instanceof TextView) {
+            TextView counter=(TextView)overlay.getChildAt(1);
+            if(counter.getText().toString().startsWith("CAR"))
+                counter.setText("CAR  "+(selectedCar+1)+"  /  "+CarCatalog.CARS.length);
+        }
     }
     private void startFreeDrive() {
         handler.removeCallbacks(raceTicker); currentRace=false; session.startFreeDrive(); game.resetRun(); game.selectCar(selectedCar); game.setPaused(false);
