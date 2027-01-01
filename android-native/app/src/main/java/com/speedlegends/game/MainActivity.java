@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -75,7 +76,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         b.setTextColor(Color.WHITE);
         b.setAllCaps(false);
         b.setPadding(16,8,16,8);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff172536));
+        GradientDrawable skin=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff182b40,0xff263d55});\n        skin.setCornerRadius(18f); skin.setStroke(1,0xffa98749); b.setBackground(skin); b.setElevation(5f);
         b.setOnClickListener(v->action.run());
         return b;
     }
@@ -85,7 +86,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         overlay.setOrientation(LinearLayout.VERTICAL);
         overlay.setGravity(Gravity.CENTER);
         overlay.setPadding(28,12,28,12);
-        overlay.setBackgroundColor(0xdd07111f);
+        GradientDrawable panel=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xf20a1726,0xf20b2638,0xf20a1420});\n        panel.setCornerRadius(26f); panel.setStroke(2,0xffb68a3a); overlay.setBackground(panel);
         TextView h=label(heading,25);
         overlay.addView(h,new LinearLayout.LayoutParams(-1,58));
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER);
@@ -183,7 +184,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         b.setAllCaps(false);
         b.setPadding(10,6,10,6);
         b.setMinWidth(76);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff18334a));
+        GradientDrawable skin=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff1e4058,0xff102436});\n        skin.setCornerRadius(16f); skin.setStroke(1,0xff7c8d9c); b.setBackground(skin); b.setElevation(4f);
         b.setOnTouchListener((v,e)->{
             int action=e.getActionMasked();
             if(action==MotionEvent.ACTION_DOWN || action==MotionEvent.ACTION_POINTER_DOWN)
