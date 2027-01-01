@@ -10,7 +10,7 @@ import java.nio.FloatBuffer;
 
 /** Lightweight OpenGL ES 2.0 mountain racer renderer, tuned for Android phones. */
 public class RacingView extends GLSurfaceView {
-    public static final int LEFT=0, RIGHT=1, GAS=2, BRAKE=3, NITRO=4;
+    public static final int LEFT=0, RIGHT=1, GAS=2, BRAKE=3, NITRO=4, REVERSE=5;
     private final RaceRenderer renderer;
     public RacingView(Context context) {
         super(context);
@@ -87,7 +87,8 @@ public class RacingView extends GLSurfaceView {
             synchronized(controlsLock){left=controls[LEFT];right=controls[RIGHT];gas=controls[GAS];brake=controls[BRAKE];nitro=controls[NITRO];}
             if(!paused){
                 float input=right-left;float target=Math.abs(input)>0.05f?input:tiltInput;
-                physics.update(dt,target,gas,brake,nitro>0,selectedCar);
+                float reverse; synchronized(controlsLock){reverse=controls[REVERSE];}
+                physics.update(dt,target,gas,brake,reverse,nitro>0,selectedCar);
                 steer=physics.steering;speed=physics.speedKmh;yaw=physics.heading;
                 carZ+=speed*dt*0.035f;distance=Math.max(0,carZ);
             }else speed*=0.94f;
