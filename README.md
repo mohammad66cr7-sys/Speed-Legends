@@ -1,86 +1,54 @@
-# SPEED LEGENDS
+# SPEED LEGENDS — Native Android Edition
 
-A 3D Android mountain racing game built with Unity.
+Speed Legends is being developed as a **native Android game using Java and OpenGL ES 2.0**. The Android APK is built with Gradle on GitHub Actions. **Unity is not part of the active build path**; the old Unity files/workflow in this repository are legacy material and are not used to create the Android APK.
 
-## Engine decision
+## Active Android project
 
-Unity 2022.3 LTS is the selected engine. It provides a mature Android build pipeline, a broad 3D rendering toolchain, Rigidbody physics, and established mobile input and camera packages. The project will remain on Unity unless a documented technical blocker requires a change.
+- Project: `android-native/`
+- Language: Java
+- Renderer: OpenGL ES 2.0
+- Build: Gradle 8.9 + Android Gradle Plugin 8.7.3
+- Package: `com.speedlegends.game`
+- Minimum Android version: Android 6.0 (API 23)
+- Orientation: Landscape
 
-## Game scope
+## Game systems
 
-- Landscape Android gameplay.
-- Mountain-road environment with connected driving routes.
-- 10 selectable sports cars with distinct handling and performance.
-- Free-drive mode and 3 structured races.
-- Rigidbody-based vehicle movement, braking, reverse, steering, grip, and collisions.
-- Multiple camera perspectives.
-- Nitro boost with a rechargeable meter.
-- Tilt steering with calibration and sensitivity settings.
-- Touch controls for throttle, brake/reverse, nitro, and camera.
-- Main menu, car selection, race HUD, countdown, timer, and results.
-- Performance settings for a range of Android devices.
+- Main menu, garage and ten selectable cars with different performance profiles.
+- Free Drive and three race routes / race sessions.
+- Touch steering, throttle, brake/reverse and nitro.
+- Optional accelerometer steering.
+- Three camera perspectives.
+- Countdown, checkpoint progression, race timer and results.
+- Procedural mountain scenery, evergreen trees, road markings, guard rails, fog depth and a lightweight sports-car model.
+- Frame-rate-independent arcade driving physics.
 
-## Current implementation
+## Build the APK
 
-The initial Unity project scaffold and first gameplay code milestone have been committed:
+1. Open the repository on GitHub.
+2. Select **Actions**.
+3. Choose **Build Speed Legends Native Android APK**.
+4. Press **Run workflow** on the `main` branch.
+5. When the workflow succeeds, open that run's **Artifacts** section and download `Speed-Legends-Android-APK`.
+6. Extract the artifact ZIP; the APK inside is `app-debug.apk`.
 
-- Unity project version metadata and package manifest.
-- Mobile tilt input and touch-button input bridge.
-- Rigidbody vehicle controller with acceleration, braking/reverse, steering, lateral grip, and downforce.
-- Nitro energy and boost controller.
-- Smooth multi-perspective camera rig.
-- Free-drive vehicle spawning bootstrap.
-- Race countdown, elapsed-time, finish, and reset controller.
+This workflow builds the native Android project only. It does not require a Unity license or a dedicated build server.
 
-## Validation status
+## Release validation
 
-These files have been committed to source control, but they have **not yet been compiled or run in the Unity Editor**. No scenes, production vehicle models, mountain environment assets, complete menus, audio, or Android APK are available yet. Features must not be considered tested until they are run in Unity and on a target Android device.
+The source and rendering improvements are committed, but the current revision has not yet been compiled in this session or tested on a physical Android device. The APK build and runtime/device checks are the next milestone. The renderer uses optimized procedural low-poly 3D geometry; it is not a photorealistic asset-based game.
 
-## Development principles
-
-1. Build and test in small milestones.
-2. Keep the project playable after each milestone.
-3. Profile performance on target Android hardware and fix frame-time spikes.
-4. Do not mark a feature complete until it has been tested.
-5. Produce the final APK only after the release build has been validated.
-
-## Planned Unity project layout
+## Repository layout
 
 ```
-Assets/
-  Art/
-    Environment/
-    Vehicles/
-    UI/
-  Audio/
-  Materials/
-  Prefabs/
-    Vehicles/
-    Environment/
-    UI/
-  Scenes/
-  Scripts/
-    Camera/
-    Core/
-    Input/
-    Race/
-    Vehicle/
-  Settings/
-Packages/
-ProjectSettings/
+android-native/
+  app/
+    src/main/java/com/speedlegends/game/
+      MainActivity.java
+      RacingView.java
+      DrivingPhysics.java
+      GameSession.java
+      CarCatalog.java
+.github/workflows/
+  native-android-apk.yml
 ```
-
-## Build target
-
-Android APK in landscape orientation. Android SDK/NDK, Unity Editor, build settings, and a physical Android test device are required for final export and validation.
-
-
-## Latest development update — race and menu reliability
-
-- Race checkpoint progress now resets automatically when a new countdown begins, allowing another attempt after a completed race.
-- The race HUD displays the numeric countdown and the GO signal.
-- Returning to the main menu pauses gameplay and resets the race state; starting a drive resumes time.
-- AI rivals now regulate speed around their target and stop at the end of the waypoint route instead of looping back to the first waypoint.
-- Rear brake lamps respond to brake input, and the four-wheel suspension controller includes initial anti-roll forces.
-
-**Validation status:** source changes are committed, but Unity compilation, scene generation, Play Mode testing, Android device profiling, and APK generation are still pending. Do not treat the current repository as a tested APK build.
