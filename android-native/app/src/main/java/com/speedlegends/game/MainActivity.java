@@ -191,7 +191,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             tiltButton.setText(tiltEnabled?"STEERING: TILT":"STEERING: TOUCH");
         });
         FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-2,44,Gravity.TOP|Gravity.LEFT);
-        tp.topMargin=98;tp.leftMargin=8;root.addView(tiltButton,tp);
+        tp.topMargin=140;tp.leftMargin=8;root.addView(tiltButton,tp);
         Button camera=button("CAMERA",()->game.nextCamera());
         FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,48,Gravity.TOP|Gravity.RIGHT);
         cp.topMargin=50;root.addView(camera,cp);
