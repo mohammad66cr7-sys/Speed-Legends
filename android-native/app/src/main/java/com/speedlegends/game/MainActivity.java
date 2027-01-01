@@ -182,11 +182,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     private Button holdButton(String text,int control) {
         Button b=new Button(this);
         b.setText(text);
-        b.setTextSize(13);
+        b.setTextSize(11);
         b.setTextColor(Color.WHITE);
         b.setAllCaps(false);
-        b.setPadding(10,6,10,6);
-        b.setMinWidth(76);
+        b.setPadding(6,4,6,4);
+        b.setMinWidth(64);
         GradientDrawable skin=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff1e4058,0xff102436});
         skin.setCornerRadius(16f); skin.setStroke(1,0xff7c8d9c); b.setBackground(skin); b.setElevation(4f);
         b.setOnTouchListener((v,e)->{
